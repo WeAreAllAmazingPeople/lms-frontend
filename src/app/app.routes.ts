@@ -65,10 +65,28 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    path: 'sub-modules',
+    loadComponent: () =>
+      import('./features/submodules/submodule-list/submodule-list').then((s) => s.SubmoduleList),
+    canActivate: [roleGuard('COACH')],
+  },
+  {
     // SUB-1: create a sub-module from the dashboard; the coach picks its module (optional).
     path: 'sub-modules/new',
     loadComponent: () =>
-      import('./features/submodules/create-submodule/create-submodule').then((m) => m.CreateSubmodule),
+      import('./features/submodules/create-submodule/create-submodule').then(
+        (m) => m.CreateSubmodule,
+      ),
+    canActivate: [roleGuard('COACH')],
+  },
+  {
+    // SUB-3: one sub-module, opened by a coach from the dashboard, the sub-module list or a
+    // module page (GET /api/submodules/{id}). Keep this after 'sub-modules/new'.
+    path: 'sub-modules/:submoduleId',
+    loadComponent: () =>
+      import('./features/submodules/submodule-overview/submodule-overview').then(
+        (m) => m.SubmoduleOverview,
+      ),
     canActivate: [roleGuard('COACH')],
   },
   {
@@ -87,7 +105,9 @@ export const routes: Routes = [
   {
     path: 'modules/:moduleId/sub-modules/new',
     loadComponent: () =>
-      import('./features/submodules/create-submodule/create-submodule').then((m) => m.CreateSubmodule),
+      import('./features/submodules/create-submodule/create-submodule').then(
+        (m) => m.CreateSubmodule,
+      ),
     canActivate: [roleGuard('COACH')],
   },
   {
@@ -105,6 +125,16 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
 
+  {
+    // SUB-3: one sub-module, opened from a course page; students can open it too
+    // (GET /api/courses/{courseId}/submodules).
+    path: 'courses/:courseId/sub-modules/:submoduleId',
+    loadComponent: () =>
+      import('./features/submodules/submodule-overview/submodule-overview').then(
+        (m) => m.SubmoduleOverview,
+      ),
+    canActivate: [authGuard],
+  },
   {
     path: 'classes/new',
     loadComponent: () =>

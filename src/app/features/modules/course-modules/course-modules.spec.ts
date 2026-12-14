@@ -7,6 +7,7 @@ import { Module } from '../module.model';
 import { COURSES_URL } from '../../courses/course.service';
 import { KeycloakTestController } from '../../../../testing/keycloak-mock';
 import { provideRouter } from '@angular/router';
+import { courseSubmodulesUrl } from '../../submodules/submodule.service';
 
 describe('CourseModules', () => {
   const courseId = 'course-1';
@@ -16,7 +17,16 @@ describe('CourseModules', () => {
   let http: HttpTestingController;
 
   const items = () =>
-    Array.from(el.querySelectorAll('.module-list__item')).map((e) => e.textContent?.trim());
+    Array.from(el.querySelectorAll('.module-list__item'))
+      .filter((e) => !e.querySelector('.bi-folder2-open'))
+      .map((e) => e.textContent?.trim());
+  const submoduleLinks = () =>
+    Array.from(el.querySelectorAll<HTMLAnchorElement>('.module-list__item a.module-list__link'))
+      .filter((a) => a.closest('li')?.querySelector('.bi-folder2-open'))
+      .map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+  /** The sub-modules request of the course; most tests answer it with an empty list. */
+  const flushSubmodules = (submodules: { id: string; name: string }[] = []) =>
+    http.expectOne(courseSubmodulesUrl(courseId)).flush(submodules);
 
   const render = async (roles: string[]) => {
     const kc = new KeycloakTestController();
@@ -47,6 +57,7 @@ describe('CourseModules', () => {
     const req = http.expectOne(modulesUrl(courseId));
     expect(req.request.method).toBe('GET');
     req.flush(modules);
+    flushSubmodules();
     await fixture.whenStable();
 
     expect(el.querySelector('h1')?.textContent).toBe('Java Backend');
@@ -56,6 +67,7 @@ describe('CourseModules', () => {
   it('says so when the course has no modules', async () => {
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
     http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules();
     await fixture.whenStable();
 
     expect(el.textContent).toContain('This course has no modules yet.');
@@ -66,6 +78,7 @@ describe('CourseModules', () => {
     http.expectOne(courseUrl).flush({ detail: 'Course not found' }, notFound);
     // forkJoin cancels the modules request as soon as the course request fails
     expect(http.expectOne(modulesUrl(courseId)).cancelled).toBe(true);
+    expect(http.expectOne(courseSubmodulesUrl(courseId)).cancelled).toBe(true);
     await fixture.whenStable();
 
     expect(el.querySelector('.error-backend')?.textContent).toContain('Course not found');
@@ -74,6 +87,7 @@ describe('CourseModules', () => {
   it('shows coaches a link to edit the name of the course', async () => {
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
     http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules();
     await fixture.whenStable();
 
     const link = el.querySelector('a[href="/courses/course-1/edit"]');
@@ -85,6 +99,7 @@ describe('CourseModules', () => {
     await render(['STUDENT']);
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
     http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules();
     await fixture.whenStable();
 
     expect(el.querySelector('a[href="/courses/course-1/edit"]')).toBeNull();
@@ -93,6 +108,7 @@ describe('CourseModules', () => {
   it('shows coaches a link to edit the name of each module', async () => {
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
     http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
+    flushSubmodules();
     await fixture.whenStable();
 
     const link = el.querySelector('a[href="/courses/course-1/modules/m1/edit"]');
@@ -104,8 +120,38 @@ describe('CourseModules', () => {
     await render(['STUDENT']);
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
     http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
+    flushSubmodules();
     await fixture.whenStable();
 
     expect(el.querySelector('.module-list__edit')).toBeNull();
+  });
+
+  it('shows the sub-modules of the course, each linked through the course', async () => {
+    http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules([{ id: 's1', name: 'Collections' }]);
+    await fixture.whenStable();
+
+    expect(submoduleLinks()).toEqual([['Collections', '/courses/course-1/sub-modules/s1']]);
+  });
+
+  it('lets students open the sub-modules too', async () => {
+    TestBed.resetTestingModule();
+    await render(['STUDENT']);
+    http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules([{ id: 's1', name: 'Collections' }]);
+    await fixture.whenStable();
+
+    expect(submoduleLinks()).toEqual([['Collections', '/courses/course-1/sub-modules/s1']]);
+  });
+
+  it('says so when the course has no sub-modules', async () => {
+    http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    http.expectOne(modulesUrl(courseId)).flush([]);
+    flushSubmodules();
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('This course has no sub-modules yet.');
   });
 });

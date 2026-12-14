@@ -1,0 +1,54 @@
+<section class="overview-page">
+  <header class="overview-page__header">
+    <h1>Sub-modules</h1>
+    <a class="btn btn-primary" routerLink="/sub-modules/new">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Create sub-module
+    </a>
+  </header>
+
+  <div class="overview-page__filters">
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Filter by name…"
+      aria-label="Filter sub-modules by name"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    <select
+      class="form-select"
+      aria-label="Filter sub-modules by module"
+      [value]="moduleId()"
+      (change)="moduleId.set($any($event.target).value)"
+    >
+      <option value="">All modules</option>
+      @for (module of modules().data ?? []; track module.id) {
+        <option [value]="module.id">{{ module.name }}</option>
+      }
+    </select>
+  </div>
+  <app-error-message [httpError]="modules().error" />
+
+  @if (state().loading) {
+    <p class="overview-page__status" role="status">Loading sub-modules…</p>
+  } @else if (state().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else {
+    <ul class="overview-page__list">
+      @for (submodule of submodules(); track submodule.id) {
+        <li>
+          <div class="overview-page__item card-lms">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i>
+            <a class="overview-page__link" [routerLink]="['/sub-modules', submodule.id]">{{
+              submodule.name
+            }}</a>
+          </div>
+        </li>
+      } @empty {
+        <li class="overview-page__status">
+          {{ filtered() ? 'No sub-modules match this filter.' : 'There are no sub-modules yet.' }}
+        </li>
+      }
+    </ul>
+  }
+</section>

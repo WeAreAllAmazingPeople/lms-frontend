@@ -26,6 +26,10 @@ h1 {
     font-size: 0.9rem;
     color: var(--lms-text-muted);
     margin-bottom: 1rem;
+
+    &--spaced {
+      margin-top: 2.5rem;
+    }
   }
 
   &__status {
