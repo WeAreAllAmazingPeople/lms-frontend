@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  margin: 1.5rem 0;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--lms-text);
+}
+
+.my-classes {
+  &__status,
+  &__empty {
+    color: var(--lms-text-muted);
+  }
+
+  &__list {
+    padding-left: 1.25rem;
+    color: var(--lms-text);
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+  }
+}

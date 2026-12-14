@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { CLASSES_URL, ClassesService } from './classes.service';
+import { CLASSES_URL, ClassesService, MY_CLASSES_URL } from './classes.service';
 import { ClassGroup } from './classes.model';
 
 describe('ClassesService', () => {
@@ -21,6 +21,7 @@ describe('ClassesService', () => {
   it('calls the same URL as the backend controller', () => {
     // Literal on purpose: if someone changes CLASSES_URL by mistake, this test fails.
     expect(CLASSES_URL).toBe('/api/class-groups');
+    expect(MY_CLASSES_URL).toBe('/api/class-groups/mine');
   });
 
   it('creates a class with POST /api/class-groups', () => {
@@ -34,5 +35,37 @@ describe('ClassesService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ name: 'JAVA_2026_11' });
     expect(result).toEqual(created);
+  });
+
+  it('gets all classes with GET /api/class-groups', () => {
+    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11' }];
+    let result: ClassGroup[] | undefined;
+
+    service.getAllClasses().subscribe((r) => (result = r));
+    const req = http.expectOne('/api/class-groups');
+    req.flush(classes);
+
+    expect(req.request.method).toBe('GET');
+    expect(result).toEqual(classes);
+  });
+
+  it('gets my classes with GET /api/class-groups/mine', () => {
+    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11' }];
+    let result: ClassGroup[] | undefined;
+
+    service.getMyClasses().subscribe((r) => (result = r));
+    const req = http.expectOne('/api/class-groups/mine');
+    req.flush(classes);
+
+    expect(req.request.method).toBe('GET');
+    expect(result).toEqual(classes);
+  });
+
+  it('joins a class with POST /api/class-groups/{id}/enrollments', () => {
+    service.joinClass('1').subscribe();
+    const req = http.expectOne('/api/class-groups/1/enrollments');
+    req.flush({ id: 'e1', classGroup: { id: '1', name: 'JAVA_2026_11' } });
+
+    expect(req.request.method).toBe('POST');
   });
 });

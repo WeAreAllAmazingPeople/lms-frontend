@@ -118,6 +118,14 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    // COD-1: create a codelab (coaches only).
+    path: 'codelabs/new',
+    loadComponent: () =>
+      import('./features/codelabs/create-codelab/create-codelab').then((m) => m.CreateCodelab),
+    canActivate: [roleGuard('COACH')],
+  },
+
+  {
     // SUB-3: one sub-module, opened from a course page; students can open it too
     // (GET /api/courses/{courseId}/submodules).
     path: 'courses/:courseId/sub-modules/:submoduleId',

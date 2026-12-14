@@ -1,0 +1,39 @@
+<section class="my-classes" aria-labelledby="my-classes-title">
+  <h2 id="my-classes-title">My classes</h2>
+
+  @if (myClasses().loading) {
+    <p class="my-classes__status" role="status">Loading your classes…</p>
+  } @else if (myClasses().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else {
+    <ul class="my-classes__list">
+      @for (classGroup of myClasses().data; track classGroup.id) {
+        <li class="my-classes__item">{{ classGroup.name }}</li>
+      } @empty {
+        <li class="my-classes__empty">You're not in a class yet.</li>
+      }
+    </ul>
+  }
+
+  <form class="my-classes__join" (submit)="$event.preventDefault(); join()">
+    <label for="join-class" class="form-label">Join a class</label>
+    <div class="my-classes__row">
+      <select
+        id="join-class"
+        class="form-select"
+        [value]="selectedId()"
+        (change)="selectedId.set($any($event.target).value)"
+      >
+        <option value="">Choose a class…</option>
+        @for (classGroup of joinableClasses(); track classGroup.id) {
+          <option [value]="classGroup.id">{{ classGroup.name }}</option>
+        }
+      </select>
+      <button type="submit" class="btn btn-primary" [disabled]="!selectedId() || joining()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Join
+      </button>
+    </div>
+    <app-error-message [httpError]="joinError()" />
+    <app-error-message [httpError]="allClasses().error" />
+  </form>
+</section>

@@ -18,3 +18,20 @@ h1 {
   gap: 0.75rem;
   margin-bottom: 2.5rem;
 }
+
+.dashboard__top {
+  width: fit-content; // as wide as its widest child: the row of buttons
+  max-width: 100%;
+  margin-bottom: 2.5rem; // the space that was under .dashboard__actions
+}
+
+.dashboard__success {
+  margin-bottom: 0.75rem; // same space as the gap between the buttons
+}
+
+.dashboard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  // no margin-bottom here anymore: .dashboard__top has it
+}
