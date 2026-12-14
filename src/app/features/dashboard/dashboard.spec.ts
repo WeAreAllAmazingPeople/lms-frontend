@@ -1,12 +1,3 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpErrorResponse } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
-import { Observable, of, Subject, throwError } from 'rxjs';
-import { Dashboard } from './dashboard';
-import { CourseService } from '../courses/course.service';
-import { Course } from '../courses/course.model';
-import { ModuleService } from '../modules/module.service';
-import { Module } from '../modules/module.model';
 import { SubmoduleService } from '../submodules/submodule.service';
 import { Submodule } from '../submodules/submodule.model';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -17,7 +8,7 @@ import {Dashboard} from './dashboard';
 import {CourseService} from '../courses/course.service';
 import {Course} from '../courses/course.model';
 import {ModuleService} from '../modules/module.service';
-import {Module} from '../modules/module.model';
+import { Module } from '../modules/module.model';
 
 describe('Dashboard', () => {
   let fixture: ComponentFixture<Dashboard>;
