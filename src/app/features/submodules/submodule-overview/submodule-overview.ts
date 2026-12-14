@@ -1,17 +1,22 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { SubmoduleService } from '../submodule.service';
 import { Submodule } from '../submodule.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { CodelabService } from '../../codelabs/codelab.service';
+import { Codelab } from '../../codelabs/codelab.model';
+import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
 
 /**
- * One sub-module. Reached in two ways:
+ * One sub-module with its codelabs. Reached in two ways:
  *  - coach, from the dashboard / sub-module list / module page:  /sub-modules/:submoduleId
  *      -> GET /api/submodules/{id}                 (SubmoduleController, coaches only)
+ *      -> GET /api/submodules/{id}/codelabs        (SubmoduleCodelabController, coaches only)
  *  - student (or coach), from a course page:      /courses/:courseId/sub-modules/:submoduleId
- *      -> GET /api/courses/{courseId}/submodules/{id}   (CourseSubmoduleController)
+ *      -> GET /api/courses/{courseId}/submodules/{id}            (CourseSubmoduleController)
+ *      -> GET /api/courses/{courseId}/submodules/{id}/codelabs
  */
 @Component({
   selector: 'app-submodule-overview',
@@ -21,6 +26,7 @@ import { ErrorMessage } from '../../../shared/components/error-message/error-mes
 })
 export class SubmoduleOverview implements OnInit {
   private readonly submoduleService = inject(SubmoduleService);
+  private readonly codelabService = inject(CodelabService);
 
   /** Filled from the route parameter `:submoduleId`. */
   readonly submoduleId = input.required<string>();
@@ -30,6 +36,16 @@ export class SubmoduleOverview implements OnInit {
   protected readonly submodule = signal<Submodule | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<HttpErrorResponse | null>(null);
+
+  protected readonly codelabs = signal<LoadState<Codelab[]>>(LOADING);
+
+  /** The detail page of a codelab stays under the same route, so it can link back here. */
+  protected readonly codelabLink = computed(() => {
+    const courseId = this.courseId();
+    const base = ['sub-modules', this.submoduleId(), 'codelabs'];
+    const prefix = courseId ? ['/courses', courseId] : ['/'];
+    return (codelabId: string) => [...prefix, ...base, codelabId];
+  });
 
   ngOnInit(): void {
     // Route inputs are only set after the constructor, so the choice is made here.
@@ -43,6 +59,7 @@ export class SubmoduleOverview implements OnInit {
         this.loading.set(false);
       },
     });
+    toLoadState(this.loadCodelabs()).subscribe((state) => this.codelabs.set(state));
   }
 
   /** On the course route the backend also checks that the sub-module is part of that course. */
@@ -51,5 +68,12 @@ export class SubmoduleOverview implements OnInit {
     return courseId
       ? this.submoduleService.getSubmoduleForCourse(courseId, this.submoduleId())
       : this.submoduleService.getSubmodule(this.submoduleId());
+  }
+
+  private loadCodelabs(): Observable<Codelab[]> {
+    const courseId = this.courseId();
+    return courseId
+      ? this.codelabService.getCodelabsForCourseSubmodule(courseId, this.submoduleId())
+      : this.codelabService.getCodelabsForSubmodule(this.submoduleId());
   }
 }

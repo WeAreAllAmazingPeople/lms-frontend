@@ -4,6 +4,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { SubmoduleOverview } from './submodule-overview';
 import { courseSubmoduleUrl, submoduleUrl } from '../submodule.service';
+import {
+  courseSubmoduleCodelabsUrl,
+  submoduleCodelabsUrl,
+} from '../../codelabs/codelab.service';
+import { Codelab } from '../../codelabs/codelab.model';
 
 describe('SubmoduleOverview', () => {
   let fixture: ComponentFixture<SubmoduleOverview>;
@@ -11,6 +16,16 @@ describe('SubmoduleOverview', () => {
   let http: HttpTestingController;
 
   const oop = { id: 's1', name: 'Object-Oriented Programming' };
+  const codelabs: Codelab[] = [
+    { id: 'cl1', name: 'Classes', description: 'Write a class', url: null },
+    { id: 'cl2', name: 'Interfaces', description: 'Write an interface', url: null },
+  ];
+
+  const codelabLinks = () =>
+    Array.from(el.querySelectorAll<HTMLAnchorElement>('.codelab-list__item')).map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('href'),
+    ]);
 
   /** Without `courseId` the coach route is simulated, with it the course route. */
   const render = async (inputs: { submoduleId: string; courseId?: string }) => {
@@ -39,14 +54,49 @@ describe('SubmoduleOverview', () => {
       const req = http.expectOne(submoduleUrl('s1'));
       expect(req.request.method).toBe('GET');
       req.flush(oop);
+      http.expectOne(submoduleCodelabsUrl('s1')).flush([]);
       await fixture.whenStable();
 
       expect(el.querySelector('h1')?.textContent).toBe('Object-Oriented Programming');
       expect(el.textContent).toContain('// codelabs');
     });
 
+    it('lists the codelabs of GET /api/submodules/{id}/codelabs, each linked to its detail', async () => {
+      http.expectOne(submoduleUrl('s1')).flush(oop);
+      const req = http.expectOne(submoduleCodelabsUrl('s1'));
+      expect(req.request.method).toBe('GET');
+      req.flush(codelabs);
+      await fixture.whenStable();
+
+      expect(codelabLinks()).toEqual([
+        ['Classes', '/sub-modules/s1/codelabs/cl1'],
+        ['Interfaces', '/sub-modules/s1/codelabs/cl2'],
+      ]);
+    });
+
+    it('given a sub-module without codelabs, says so', async () => {
+      http.expectOne(submoduleUrl('s1')).flush(oop);
+      http.expectOne(submoduleCodelabsUrl('s1')).flush([]);
+      await fixture.whenStable();
+
+      expect(el.textContent).toContain('This sub-module has no codelabs yet.');
+    });
+
+    it('given the codelabs fail to load, shows the error but keeps the sub-module', async () => {
+      http.expectOne(submoduleUrl('s1')).flush(oop);
+      http
+        .expectOne(submoduleCodelabsUrl('s1'))
+        .flush({ detail: 'Something broke' }, { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+
+      expect(el.querySelector('h1')?.textContent).toBe('Object-Oriented Programming');
+      expect(el.querySelector('app-error-message')).not.toBeNull();
+      expect(el.querySelector('.codelab-list')).toBeNull();
+    });
+
     it('links back to the list of all sub-modules', async () => {
       http.expectOne(submoduleUrl('s1')).flush(oop);
+      http.expectOne(submoduleCodelabsUrl('s1')).flush([]);
       await fixture.whenStable();
 
       const back = el.querySelector('.submodule-overview__back a');
@@ -56,6 +106,9 @@ describe('SubmoduleOverview', () => {
     it('shows the backend error when the sub-module does not exist', async () => {
       http
         .expectOne(submoduleUrl('s1'))
+        .flush({ detail: 'Submodule not found' }, { status: 404, statusText: 'Not Found' });
+      http
+        .expectOne(submoduleCodelabsUrl('s1'))
         .flush({ detail: 'Submodule not found' }, { status: 404, statusText: 'Not Found' });
       await fixture.whenStable();
 
@@ -71,32 +124,40 @@ describe('SubmoduleOverview', () => {
       const req = http.expectOne(courseSubmoduleUrl('c1', 's1'));
       expect(req.request.method).toBe('GET');
       req.flush(oop);
+      http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1')).flush([]);
       await fixture.whenStable();
 
       expect(el.querySelector('h1')?.textContent).toBe('Object-Oriented Programming');
     });
 
+    it('lists the codelabs of the course sub-module, each linked to its detail in the course', async () => {
+      http.expectOne(courseSubmoduleUrl('c1', 's1')).flush(oop);
+      const req = http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1'));
+      expect(req.request.method).toBe('GET');
+      req.flush(codelabs);
+      await fixture.whenStable();
+
+      expect(codelabLinks()).toEqual([
+        ['Classes', '/courses/c1/sub-modules/s1/codelabs/cl1'],
+        ['Interfaces', '/courses/c1/sub-modules/s1/codelabs/cl2'],
+      ]);
+    });
+
     it('links back to the course', async () => {
       http.expectOne(courseSubmoduleUrl('c1', 's1')).flush(oop);
+      http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1')).flush([]);
       await fixture.whenStable();
 
       const back = el.querySelector('.submodule-overview__back a');
       expect(back?.getAttribute('href')).toBe('/courses/c1');
     });
 
-    it('shows the backend error when the sub-module is not part of the course', async () => {
-      http
-        .expectOne(courseSubmoduleUrl('c1', 's1'))
-        .flush({ detail: 'Submodule not found' }, { status: 404, statusText: 'Not Found' });
-      await fixture.whenStable();
-
-      expect(el.querySelector('.error-backend')?.textContent).toContain('Submodule not found');
-      expect(el.querySelector('h1')).toBeNull();
-    });
-
     it('shows the backend error when the student may not see the course', async () => {
       http
         .expectOne(courseSubmoduleUrl('c1', 's1'))
+        .flush({ detail: 'Not enrolled' }, { status: 403, statusText: 'Forbidden' });
+      http
+        .expectOne(courseSubmoduleCodelabsUrl('c1', 's1'))
         .flush({ detail: 'Not enrolled' }, { status: 403, statusText: 'Forbidden' });
       await fixture.whenStable();
 

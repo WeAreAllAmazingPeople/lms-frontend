@@ -1,0 +1,40 @@
+<section class="overview-page">
+  <header class="overview-page__header">
+    <h1>Codelabs</h1>
+    <a class="btn btn-primary" routerLink="/codelabs/new">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Create codelab
+    </a>
+  </header>
+
+  <div class="overview-page__filters">
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Filter by name…"
+      aria-label="Filter codelabs by name"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </div>
+
+  @if (state().loading) {
+    <p class="overview-page__status" role="status">Loading codelabs…</p>
+  } @else if (state().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else {
+    <ul class="overview-page__list">
+      @for (codelab of codelabs(); track codelab.id) {
+        <li>
+          <a class="overview-page__item card-lms" [routerLink]="['/codelabs', codelab.id]">
+            <i class="bi bi-code-square" aria-hidden="true"></i>
+            <span>{{ codelab.name }}</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="overview-page__status">
+          {{ search().trim() ? 'No codelabs match this filter.' : 'There are no codelabs yet.' }}
+        </li>
+      }
+    </ul>
+  }
+</section>
