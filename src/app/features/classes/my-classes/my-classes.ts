@@ -1,0 +1,59 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ClassesService } from '../classes.service';
+import { ClassGroup } from '../classes.model';
+import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
+
+/** The student's classes on the profile page (CLA-2), with a dropdown to join another class. */
+@Component({
+  selector: 'app-my-classes',
+  imports: [ErrorMessage],
+  templateUrl: './my-classes.html',
+  styleUrl: './my-classes.scss',
+})
+export class MyClasses {
+  private readonly classesService = inject(ClassesService);
+
+  protected readonly myClasses = signal<LoadState<ClassGroup[]>>(LOADING);
+  protected readonly allClasses = loadSignal(this.classesService.getAllClasses());
+  protected readonly selectedId = signal('');
+  protected readonly joining = signal(false);
+  protected readonly joinError = signal<HttpErrorResponse | null>(null);
+
+  /** Only the classes the student is not in yet can be joined. */
+  protected readonly joinableClasses = computed(() => {
+    const mine = new Set((this.myClasses().data ?? []).map((c) => c.id));
+    return (this.allClasses().data ?? []).filter((c) => !mine.has(c.id));
+  });
+
+  constructor() {
+    this.loadMyClasses();
+  }
+
+  protected join(): void {
+    const classGroupId = this.selectedId();
+    if (!classGroupId || this.joining()) return;
+
+    this.joining.set(true);
+    this.joinError.set(null);
+    this.classesService.joinClass(classGroupId).subscribe({
+      next: () => {
+        this.joining.set(false);
+        this.selectedId.set('');
+        this.loadMyClasses();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.joining.set(false);
+        this.joinError.set(error);
+      },
+    });
+  }
+
+  private loadMyClasses(): void {
+    this.classesService
+      .getMyClasses()
+      .pipe(toLoadState)
+      .subscribe((state) => this.myClasses.set(state));
+  }
+}
