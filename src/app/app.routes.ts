@@ -98,6 +98,14 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    // COD-1: create a codelab (coaches only).
+    path: 'codelabs/new',
+    loadComponent: () =>
+      import('./features/codelabs/create-codelab/create-codelab').then((m) => m.CreateCodelab),
+    canActivate: [roleGuard('COACH')],
+  },
+
+  {
     path: 'classes/new',
     loadComponent: () =>
       import('./features/classes/create-class/create-class').then((m) => m.CreateClass),

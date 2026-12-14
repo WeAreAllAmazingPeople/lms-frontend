@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { CourseService } from '../courses/course.service';
 import { ModuleService } from '../modules/module.service';
@@ -24,14 +24,19 @@ interface CreateAction {
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  // Codelabs do not exist in the frontend yet: their buttons are disabled.
   protected readonly createActions: CreateAction[] = [
     { label: 'Create class', icon: 'bi-people', link: '/classes/new' },
     { label: 'Create course', icon: 'bi-journal-code', link: '/courses/new' },
     { label: 'Create module', icon: 'bi-collection', link: '/modules/new' },
     { label: 'Create submodule', icon: 'bi-folder2-open', link: '/sub-modules/new' },
-    { label: 'Create codelab', icon: 'bi-code-square', link: null },
+    { label: 'Create codelab', icon: 'bi-code-square', link: '/codelabs/new' },
   ];
+
+  /** Set by a create page when it comes back here, e.g. `Codelab "Arrays" created.` */
+  protected readonly successMessage = signal<string | null>(
+    inject(Router).currentNavigation()?.extras.state?.['success'] ?? null,
+  );
+
 
   // TODO: show the most recent courses once the backend returns a creation date;
   // for now the backend sorts them by name.

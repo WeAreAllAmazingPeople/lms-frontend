@@ -1,0 +1,110 @@
+<section class="create-course card-lms">
+  <h1>Create codelab</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="mb-3">
+      <label for="codelab-name" class="form-label">Name</label>
+      <input
+        id="codelab-name"
+        type="text"
+        class="form-control"
+        formControlName="name"
+        [attr.maxlength]="limits.name"
+        [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched"
+        autocomplete="off"
+      />
+      <app-error-message [control]="form.controls.name" />
+    </div>
+
+    <div class="mb-3">
+      <label for="codelab-description" class="form-label">Description</label>
+      <textarea
+        id="codelab-description"
+        class="form-control"
+        rows="4"
+        formControlName="description"
+        [attr.maxlength]="limits.description"
+        [class.is-invalid]="form.controls.description.invalid && form.controls.description.touched"
+      ></textarea>
+      <app-error-message [control]="form.controls.description" />
+    </div>
+
+    <div class="mb-3">
+      <label for="codelab-url" class="form-label"
+      >URL <span class="text-muted">(optional)</span></label
+      >
+      <input
+        id="codelab-url"
+        type="url"
+        class="form-control"
+        formControlName="url"
+        [attr.maxlength]="limits.url"
+        [class.is-invalid]="form.controls.url.invalid && form.controls.url.touched"
+        placeholder="https://…"
+      />
+      <app-error-message [control]="form.controls.url" />
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">
+        Sub-module <span class="text-muted">(optional)</span>
+      </legend>
+      <div class="form-text mb-2">
+        Pick a course and a module to find the sub-module. The codelab is only linked when you pick a
+        sub-module; you can also link it later.
+      </div>
+
+      <label for="codelab-course" class="form-label">Course</label>
+      <select id="codelab-course" class="form-select mb-2" formControlName="courseId">
+        <option value="">Pick a course</option>
+        @for (course of courses().data ?? []; track course.id) {
+          <option [value]="course.id">{{ course.name }}</option>
+        }
+      </select>
+      <app-error-message [httpError]="courses().error" />
+
+      @if (form.controls.courseId.value) {
+        <label for="codelab-module" class="form-label">Module</label>
+        @if (modules().loading) {
+          <div class="form-text">Loading modules…</div>
+        } @else if (modules().data?.length === 0) {
+          <div class="form-text">This course has no modules yet.</div>
+        } @else {
+          <select id="codelab-module" class="form-select mb-2" formControlName="moduleId">
+            <option value="">Pick a module</option>
+            @for (module of modules().data ?? []; track module.id) {
+              <option [value]="module.id">{{ module.name }}</option>
+            }
+          </select>
+        }
+        <app-error-message [httpError]="modules().error" />
+      }
+
+      @if (form.controls.moduleId.value) {
+        <label for="codelab-submodule" class="form-label">Sub-module</label>
+        @if (submodules().loading) {
+          <div class="form-text">Loading sub-modules…</div>
+        } @else if (submodules().data?.length === 0) {
+          <div class="form-text">This module has no sub-modules yet.</div>
+        } @else {
+          <select id="codelab-submodule" class="form-select" formControlName="submoduleId">
+            <option value="">No sub-module – link it later</option>
+            @for (submodule of submodules().data ?? []; track submodule.id) {
+              <option [value]="submodule.id">{{ submodule.name }}</option>
+            }
+          </select>
+        }
+        <app-error-message [httpError]="submodules().error" />
+      }
+    </fieldset>
+
+    <app-error-message [httpError]="error()" />
+
+    <div class="create-course__actions">
+      <a class="btn btn-outline-secondary" routerLink="/dashboard">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Create codelab
+      </button>
+    </div>
+  </form>
+</section>
