@@ -1,0 +1,29 @@
+<section class="submodule-overview">
+  <nav class="submodule-overview__back">
+    @if (courseId(); as courseId) {
+      <a [routerLink]="['/courses', courseId]">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to course
+      </a>
+    } @else {
+      <a routerLink="/sub-modules">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> All sub-modules
+      </a>
+    }
+  </nav>
+
+  @if (loading()) {
+    <p class="submodule-overview__status" role="status">Loading sub-module…</p>
+  } @else if (error(); as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (submodule(); as submodule) {
+    <header class="submodule-overview__header">
+      <i class="bi bi-folder2-open" aria-hidden="true"></i>
+      <h1>{{ submodule.name }}</h1>
+    </header>
+
+    <h2 class="submodule-overview__title font-monospace">// codelabs</h2>
+    <p class="submodule-overview__status submodule-overview__unavailable">
+      <i class="bi bi-cone-striped" aria-hidden="true"></i> Codelabs are not available yet.
+    </p>
+  }
+</section>

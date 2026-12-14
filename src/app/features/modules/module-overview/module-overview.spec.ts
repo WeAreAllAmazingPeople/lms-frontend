@@ -48,6 +48,15 @@ describe('ModuleOverview', () => {
     expect(items()).toEqual(['Object-Oriented Programming', 'Collections']);
   });
 
+  it('links each sub-module to its own page', async () => {
+    http.expectOne(moduleUrl(moduleId)).flush({ id: moduleId, name: 'Java Fundamentals' });
+    http.expectOne(submodulesUrl(moduleId)).flush([{ id: 's1', name: 'Collections' }]);
+    await fixture.whenStable();
+
+    const link = el.querySelector('.module-list__item a');
+    expect(link?.getAttribute('href')).toBe('/sub-modules/s1');
+  });
+
   it('says so when the module has no sub-modules', async () => {
     http.expectOne(moduleUrl(moduleId)).flush({ id: moduleId, name: 'Java Fundamentals' });
     http.expectOne(submodulesUrl(moduleId)).flush([]);

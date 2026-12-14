@@ -16,7 +16,9 @@
       @for (submodule of submodules(); track submodule.id) {
         <li class="module-list__item card-lms">
           <i class="bi bi-diagram-3" aria-hidden="true"></i>
-          <span>{{ submodule.name }}</span>
+          <a class="module-list__link" [routerLink]="['/sub-modules', submodule.id]">{{
+            submodule.name
+          }}</a>
         </li>
       } @empty {
         <li class="course-modules__status">This module has no sub-modules yet.</li>

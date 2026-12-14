@@ -7,6 +7,8 @@ import { CourseService } from '../courses/course.service';
 import { Course } from '../courses/course.model';
 import { ModuleService } from '../modules/module.service';
 import { Module } from '../modules/module.model';
+import { SubmoduleService } from '../submodules/submodule.service';
+import { Submodule } from '../submodules/submodule.model';
 
 describe('Dashboard', () => {
   let fixture: ComponentFixture<Dashboard>;
@@ -23,9 +25,11 @@ describe('Dashboard', () => {
   const render = async ({
     courses = of([]),
     modules = of([]),
+    submodules = of([]),
   }: {
     courses?: Observable<Course[]>;
     modules?: Observable<Module[]>;
+    submodules?: Observable<Submodule[]>;
   } = {}) => {
     await TestBed.configureTestingModule({
       imports: [Dashboard],
@@ -33,6 +37,7 @@ describe('Dashboard', () => {
         provideRouter([]),
         { provide: CourseService, useValue: { getCourses: () => courses } },
         { provide: ModuleService, useValue: { getModules: () => modules } },
+        { provide: SubmoduleService, useValue: { getSubmodules: () => submodules } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Dashboard);
@@ -96,6 +101,17 @@ describe('Dashboard', () => {
     expect(cards('modules')).toEqual(['Java Fundamentals', 'See all (1)']);
     expect(row('modules').querySelector('.overview-row__see-all')?.getAttribute('href')).toBe(
       '/modules',
+    );
+  });
+
+  it('shows the sub-modules, each linked to its page, and a link to all sub-modules', async () => {
+    await render({ submodules: of([{ id: 's1', name: 'Collections' }]) });
+
+    expect(cards('submodules')).toEqual(['Collections', 'See all (1)']);
+    const first = row('submodules').querySelector('a.overview-row__item') as HTMLAnchorElement;
+    expect(first.getAttribute('href')).toBe('/sub-modules/s1');
+    expect(row('submodules').querySelector('.overview-row__see-all')?.getAttribute('href')).toBe(
+      '/sub-modules',
     );
   });
 

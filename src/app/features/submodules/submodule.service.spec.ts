@@ -1,7 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SubmoduleService, SUBMODULES_URL, submodulesUrl } from './submodule.service';
+import {
+  courseSubmoduleUrl,
+  courseSubmodulesUrl,
+  SubmoduleService,
+  SUBMODULES_URL,
+  submoduleUrl,
+  submodulesUrl,
+} from './submodule.service';
 import { Submodule } from './submodule.model';
 
 describe('SubmoduleService', () => {
@@ -22,6 +29,42 @@ describe('SubmoduleService', () => {
 
   it('builds the URL of the sub-modules of a module', () => {
     expect(submodulesUrl('m1')).toBe('/api/modules/m1/submodules');
+  });
+
+  it('builds the URL of one sub-module and of the sub-modules of a course', () => {
+    expect(submoduleUrl('s1')).toBe('/api/submodules/s1');
+    expect(courseSubmodulesUrl('c1')).toBe('/api/courses/c1/submodules');
+    expect(courseSubmoduleUrl('c1', 's1')).toBe('/api/courses/c1/submodules/s1');
+  });
+
+  it('gets one sub-module with GET /api/submodules/{id}', () => {
+    let result: Submodule | undefined;
+    service.getSubmodule('s1').subscribe((r) => (result = r));
+
+    const req = http.expectOne('/api/submodules/s1');
+    expect(req.request.method).toBe('GET');
+    req.flush(submodule);
+    expect(result).toEqual(submodule);
+  });
+
+  it('gets the sub-modules of a course with GET /api/courses/{courseId}/submodules', () => {
+    let result: Submodule[] | undefined;
+    service.getSubmodulesForCourse('c1').subscribe((r) => (result = r));
+
+    const req = http.expectOne('/api/courses/c1/submodules');
+    expect(req.request.method).toBe('GET');
+    req.flush([submodule]);
+    expect(result).toEqual([submodule]);
+  });
+
+  it('gets one sub-module of a course with GET /api/courses/{courseId}/submodules/{id}', () => {
+    let result: Submodule | undefined;
+    service.getSubmoduleForCourse('c1', 's1').subscribe((r) => (result = r));
+
+    const req = http.expectOne('/api/courses/c1/submodules/s1');
+    expect(req.request.method).toBe('GET');
+    req.flush(submodule);
+    expect(result).toEqual(submodule);
   });
 
   it('gets all sub-modules with GET /api/submodules', () => {

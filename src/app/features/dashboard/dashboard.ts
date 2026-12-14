@@ -5,6 +5,7 @@ import { CourseService } from '../courses/course.service';
 import { ModuleService } from '../modules/module.service';
 import { loadSignal } from '../../shared/data/load-state';
 import { OverviewRow } from '../../shared/components/overview-row/overview-row';
+import { SubmoduleService } from '../submodules/submodule.service';
 
 /** A "Create ..." button at the top of the dashboard. Without `link` it is not available yet. */
 interface CreateAction {
@@ -45,5 +46,11 @@ export class Dashboard {
     inject(ModuleService)
       .getModules()
       .pipe(map((modules) => modules.map((m) => ({ ...m, link: ['/modules', m.id] }))))
+  );
+
+  protected readonly submodules = loadSignal(
+    inject(SubmoduleService)
+      .getSubmodules()
+      .pipe(map((submodules) => submodules.map((s) => ({...s, link: ['/sub-modules', s.id]}))))
   );
 }

@@ -37,7 +37,9 @@
   <app-overview-row
     title="submodules"
     icon="bi-folder2-open"
-    unavailableText="Submodules are not available yet."
+    [state]="submodules()"
+    seeAllLink="/sub-modules"
+    emptyText="There are no submodules yet. Create the first one."
   />
   <app-overview-row
     title="codelabs"
