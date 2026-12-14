@@ -31,6 +31,12 @@ h1 {
   &__status {
     color: var(--lms-text-muted);
   }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 }
 
 .module-list {

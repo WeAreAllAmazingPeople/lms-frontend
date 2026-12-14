@@ -108,4 +108,15 @@ describe('CourseModules', () => {
 
     expect(el.querySelector('.module-list__edit')).toBeNull();
   });
+
+  it('links to the codelabs of the course, for students too', async () => {
+    TestBed.resetTestingModule();
+    await render(['STUDENT']);
+    http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    http.expectOne(modulesUrl(courseId)).flush([]);
+    await fixture.whenStable();
+
+    const link = el.querySelector('a[href="/courses/course-1/codelabs"]');
+    expect(link?.textContent?.trim()).toBe('Codelabs');
+  });
 });
