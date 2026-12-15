@@ -161,4 +161,18 @@ describe('CodelabDetail', () => {
       expect(el.querySelector('h1')).toBeNull();
     });
   });
+
+  describe('course codelab overview route (/courses/:courseId/codelabs/:codelabId)', () => {
+    beforeEach(() => render({ codelabId: 'cl1', courseId: 'c1' }));
+
+    it('loads the codelab of the course and links back to the codelabs of the course', async () => {
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+
+      expect(el.querySelector('h1')?.textContent).toBe('Arrays');
+      expect(backHref()).toBe('/courses/c1/codelabs');
+      // The discussion shows the classes of this course.
+      http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+    });
+  });
 });

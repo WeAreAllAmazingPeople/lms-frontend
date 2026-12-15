@@ -58,6 +58,11 @@ export class CodelabService {
     return this.http.get<Codelab[]>(courseSubmoduleCodelabsUrl(courseId, submoduleId));
   }
 
+  /** All codelabs of a course (`CourseCodelabController`). Coaches, and students who may see it. */
+  getCodelabsForCourse(courseId: string): Observable<Codelab[]> {
+    return this.http.get<Codelab[]>(courseCodelabsUrl(courseId));
+  }
+
   /**
    * One codelab of a course (`CourseCodelabController`). Coaches, and students who may see that
    * course. The backend answers 404 when the codelab is not part of the course.

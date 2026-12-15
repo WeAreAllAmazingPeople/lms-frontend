@@ -20,6 +20,7 @@ interface BackLink {
  *      -> GET /api/codelabs/{id}                            (CodelabController, coaches only)
  *  - student (or coach), through a course:
  *      /courses/:courseId/modules/:moduleId/sub-modules/:submoduleId/codelabs/:codelabId
+ *      /courses/:courseId/codelabs/:codelabId     (from the codelab overview of the course)
  *      -> GET /api/courses/{courseId}/codelabs/{id}         (CourseCodelabController)
  *
  * CDD-2: below the codelab, its discussion (<app-codelab-discussion>). Through a course it shows the
@@ -56,7 +57,8 @@ export class CodelabDetail implements OnInit {
       return { link: [...prefix, 'sub-modules', submoduleId], label: 'Back to sub-module' };
     }
     if (courseId) {
-      return { link: ['/courses', courseId], label: 'Back to course' };
+      // Opened from the codelab overview of the course (/courses/:courseId/codelabs/:codelabId).
+      return { link: ['/courses', courseId, 'codelabs'], label: 'All codelabs of the course' };
     }
     return { link: ['/codelabs'], label: 'All codelabs' };
   });

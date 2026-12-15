@@ -45,11 +45,20 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    // All codelabs of a course; students can open it too (GET /api/courses/{courseId}/codelabs).
     path: 'courses/:courseId/codelabs',
     loadComponent: () =>
       import('./features/codelabs/codelab-overview/codelab-overview').then(
         (m) => m.CodelabOverview,
       ),
+    canActivate: [authGuard],
+  },
+  {
+    // CDD-1 / CDD-2: one codelab, opened from the codelab overview of a course, with the
+    // discussion of the user's class(es) (GET /api/courses/{courseId}/codelabs/{id}).
+    path: 'courses/:courseId/codelabs/:codelabId',
+    loadComponent: () =>
+      import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
     canActivate: [authGuard],
   },
   {

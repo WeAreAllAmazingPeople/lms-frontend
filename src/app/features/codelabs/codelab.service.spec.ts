@@ -57,6 +57,16 @@ describe('CodelabService', () => {
     expect(result).toEqual([{ id: 'k1', name: 'JAVA_2026_11' }]);
   });
 
+  it('gets the codelabs of a course with GET /api/courses/{courseId}/codelabs', () => {
+    let result: Codelab[] | undefined;
+    service.getCodelabsForCourse('c1').subscribe((r) => (result = r));
+
+    const req = http.expectOne('/api/courses/c1/codelabs');
+    expect(req.request.method).toBe('GET');
+    req.flush([codelab]);
+    expect(result).toEqual([codelab]);
+  });
+
   it('gets one codelab with GET /api/codelabs/{id}', () => {
     let result: Codelab | undefined;
     service.getCodelab('cl1').subscribe((c) => (result = c));
