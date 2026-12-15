@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { COURSES_URL, CourseService } from './course.service';
+import { COURSES_URL, courseClassGroupsUrl, CourseService } from './course.service';
 import { Course } from './course.model';
 
 describe('CourseService', () => {
@@ -63,5 +63,18 @@ describe('CourseService', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ name: 'Java Advanced' });
     expect(result).toEqual({ id: '1', name: 'Java Advanced' });
+  });
+
+  it('gets the classes that follow a course with GET /api/courses/{id}/class-groups', () => {
+    let result: unknown;
+
+    service.getClassesForCourse('c 1').subscribe((r) => (result = r));
+    // Een spatie in het id test meteen dat encodeURIComponent gebruikt wordt (' ' -> '%20').
+    const req = http.expectOne('/api/courses/c%201/class-groups');
+    req.flush([{ id: 'k1', name: 'JAVA_2026_11' }]);
+
+    expect(courseClassGroupsUrl('c 1')).toBe('/api/courses/c%201/class-groups');
+    expect(req.request.method).toBe('GET');
+    expect(result).toEqual([{ id: 'k1', name: 'JAVA_2026_11' }]);
   });
 });

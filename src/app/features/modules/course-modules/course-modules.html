@@ -19,11 +19,11 @@
         @for (module of modules(); track module.id) {
           <li class="module-list__item card-lms">
             <i class="bi bi-collection" aria-hidden="true"></i>
-            @if (auth.isCoach()) {
-              <a class="module-list__link" [routerLink]="['/modules', module.id]">{{ module.name }}</a>
-            } @else {
-              <span>{{ module.name }}</span>
-            }
+            <a
+              class="module-list__link"
+              [routerLink]="['/courses', courseId(), 'modules', module.id]"
+              >{{ module.name }}</a
+            >
             @if (auth.isCoach()) {
               <a
                 class="module-list__edit btn btn-sm btn-outline-secondary"
@@ -39,24 +39,6 @@
       </ul>
     } @else {
       <p class="course-modules__status">This course has no modules yet.</p>
-    }
-
-    <h2 class="course-modules__title course-modules__title--spaced font-monospace">// sub-modules</h2>
-    @if (submodules().length) {
-      <ul class="module-list">
-        @for (submodule of submodules(); track submodule.id) {
-          <li class="module-list__item card-lms">
-            <i class="bi bi-folder2-open" aria-hidden="true"></i>
-            <a
-              class="module-list__link"
-              [routerLink]="['/courses', courseId(), 'sub-modules', submodule.id]"
-              >{{ submodule.name }}</a
-            >
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="course-modules__status">This course has no sub-modules yet.</p>
     }
   }
 </section>

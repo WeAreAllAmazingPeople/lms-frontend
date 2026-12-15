@@ -1,39 +1,61 @@
-import {Component, inject, input, OnInit, signal} from '@angular/core';
-import {ModuleService} from '../module.service';
-import {SubmoduleService} from '../../submodules/submodule.service';
-import {Module} from '../module.model';
-import {Submodule} from '../../submodules/submodule.model';
-import {HttpErrorResponse} from '@angular/common/http';
-import {forkJoin} from 'rxjs';
-import {ErrorMessage} from '../../../shared/components/error-message/error-message';
-import {RouterLink} from '@angular/router';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { ModuleService } from '../module.service';
+import { Module } from '../module.model';
+import { SubmoduleService } from '../../submodules/submodule.service';
+import { Submodule } from '../../submodules/submodule.model';
+import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 
+/**
+ * One module with its sub-modules. Reached in two ways:
+ *  - coach, from the module library / dashboard:   /modules/:moduleId
+ *      -> GET /api/modules/{id}                           (ModuleController, coaches only)
+ *      -> GET /api/modules/{id}/submodules                (ModuleSubmoduleController, coaches only)
+ *  - student (or coach), from a course page:       /courses/:courseId/modules/:moduleId
+ *      -> GET /api/courses/{courseId}/modules/{id}               (CourseModuleController)
+ *      -> GET /api/courses/{courseId}/submodules?moduleId={id}   (CourseSubmoduleController)
+ *    From there the sub-modules and codelabs open within the course too, so the discussion of a
+ *    codelab knows the course and with it the class(es) of the user (CDD-2).
+ */
 @Component({
-  imports: [
-    ErrorMessage,
-    RouterLink
-  ],
   selector: 'app-module-overview',
-  styleUrl: '../course-modules/course-modules.scss',
+  imports: [ErrorMessage, RouterLink],
   templateUrl: './module-overview.html',
+  styleUrl: '../course-modules/course-modules.scss',
 })
 export class ModuleOverview implements OnInit {
   private readonly moduleService = inject(ModuleService);
   private readonly submoduleService = inject(SubmoduleService);
 
-  // Filled with route parameter moduleId
+  /** Filled from the route parameter `:moduleId`. */
   readonly moduleId = input.required<string>();
+  /** Filled from `:courseId`, only on the course route; empty when a coach comes from the library. */
+  readonly courseId = input<string>();
 
   protected readonly module = signal<Module | null>(null);
   protected readonly submodules = signal<Submodule[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<HttpErrorResponse | null>(null);
 
+  /** A sub-module opens under the same route: within the course, or in the coach's library. */
+  protected readonly submoduleLink = computed(() => {
+    const courseId = this.courseId();
+    const prefix = courseId ? ['/courses', courseId, 'modules', this.moduleId()] : ['/'];
+    return (submoduleId: string) => [...prefix, 'sub-modules', submoduleId];
+  });
 
   ngOnInit(): void {
+    // Route inputs are only set after the constructor, so the choice is made here.
+    const courseId = this.courseId();
     forkJoin({
-      module: this.moduleService.getModule(this.moduleId()),
-      submodules: this.submoduleService.getSubmodulesForModule(this.moduleId()),
+      module: courseId
+        ? this.moduleService.getModuleForCourse(courseId, this.moduleId())
+        : this.moduleService.getModule(this.moduleId()),
+      submodules: courseId
+        ? this.submoduleService.getSubmodulesForCourseModule(courseId, this.moduleId())
+        : this.submoduleService.getSubmodulesForModule(this.moduleId()),
     }).subscribe({
       next: ({ module, submodules }) => {
         this.module.set(module);

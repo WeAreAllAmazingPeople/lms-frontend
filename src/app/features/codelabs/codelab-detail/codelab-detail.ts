@@ -18,14 +18,12 @@ interface BackLink {
  *  - coach, from the dashboard / codelab list:   /codelabs/:codelabId
  *  - coach, from a sub-module page:              /sub-modules/:submoduleId/codelabs/:codelabId
  *      -> GET /api/codelabs/{id}                            (CodelabController, coaches only)
- *  - student (or coach), through a course:       /courses/:courseId/sub-modules/:submoduleId/codelabs/:codelabId
+ *  - student (or coach), through a course:
+ *      /courses/:courseId/modules/:moduleId/sub-modules/:submoduleId/codelabs/:codelabId
  *      -> GET /api/courses/{courseId}/codelabs/{id}         (CourseCodelabController)
  *
- * CDD-2: onder de codelab staat de discussie (<app-codelab-discussion>, zie features/discussions).
- * Een discussie hoort bij één klas, en welke klassen er zijn weten we enkel via een cursus.
- * Daarom tonen we ze alleen op de cursus-route (als `courseId` ingevuld is); op de coach-routes
- * zonder cursus toont de HTML een korte uitleg in de plaats. Die keuze gebeurt in de HTML met
- * `@if (courseId(); as courseId)`.
+ * CDD-2: below the codelab, its discussion (<app-codelab-discussion>). Through a course it shows the
+ * classes of that course; on the coach routes the classes of every course that contains the codelab.
  */
 @Component({
   selector: 'app-codelab-detail',
@@ -39,6 +37,8 @@ export class CodelabDetail implements OnInit {
 
   /** Filled from the route parameter `:codelabId`. */
   readonly codelabId = input.required<string>();
+  /** Filled from `:moduleId` on the course route; only used to go back. */
+  readonly moduleId = input<string>();
   /** Filled from `:submoduleId` when the page was opened from a sub-module; only used to go back. */
   readonly submoduleId = input<string>();
   /** Filled from `:courseId` on the course route; the backend then checks the codelab is part of it. */
@@ -48,9 +48,11 @@ export class CodelabDetail implements OnInit {
 
   protected readonly back = computed<BackLink>(() => {
     const courseId = this.courseId();
+    const moduleId = this.moduleId();
     const submoduleId = this.submoduleId();
     if (submoduleId) {
-      const prefix = courseId ? ['/courses', courseId] : ['/'];
+      // Through a course the sub-module page sits under its course and module.
+      const prefix = courseId && moduleId ? ['/courses', courseId, 'modules', moduleId] : ['/'];
       return { link: [...prefix, 'sub-modules', submoduleId], label: 'Back to sub-module' };
     }
     if (courseId) {

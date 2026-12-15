@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Codelab, CreateCodelabRequest } from './codelab.model';
 import { submoduleUrl } from '../submodules/submodule.service';
+import { ClassGroup } from '../classes/classes.model';
 
 /** The codelab library: all codelabs, linked to a sub-module or not. */
 export const CODELABS_URL = '/api/codelabs';
@@ -11,7 +12,8 @@ export const CODELABS_URL = '/api/codelabs';
 export const codelabUrl = (codelabId: string) => `${CODELABS_URL}/${encodeURIComponent(codelabId)}`;
 
 /** The codelabs linked to one sub-module, in the order of that sub-module. */
-export const submoduleCodelabsUrl = (submoduleId: string) => `${submoduleUrl(submoduleId)}/codelabs`;
+export const submoduleCodelabsUrl = (submoduleId: string) =>
+  `${submoduleUrl(submoduleId)}/codelabs`;
 
 /** All codelabs of one course. */
 export const courseCodelabsUrl = (courseId: string) =>
@@ -24,6 +26,9 @@ export const courseSubmoduleCodelabsUrl = (courseId: string, submoduleId: string
 /** One codelab of one course; 404 when it is not part of that course. */
 export const courseCodelabUrl = (courseId: string, codelabId: string) =>
   `${courseCodelabsUrl(courseId)}/${encodeURIComponent(codelabId)}`;
+
+/** The classes that follow one codelab: every class whose course contains it. Coaches only. */
+export const codelabClassGroupsUrl = (codelabId: string) => `${codelabUrl(codelabId)}/class-groups`;
 
 /** API client for the codelabs of the backend. */
 @Injectable({ providedIn: 'root' })
@@ -59,6 +64,14 @@ export class CodelabService {
    */
   getCodelabForCourse(courseId: string, codelabId: string): Observable<Codelab> {
     return this.http.get<Codelab>(courseCodelabUrl(courseId, codelabId));
+  }
+
+  /**
+   * The classes that follow a codelab (`CodelabClassGroupController`), sorted by name. Coaches only:
+   * used to pick the class of the discussion when a coach opens a codelab outside a course (CDD-2).
+   */
+  getClassesForCodelab(codelabId: string): Observable<ClassGroup[]> {
+    return this.http.get<ClassGroup[]>(codelabClassGroupsUrl(codelabId));
   }
 
   /** Creates a codelab; with a `submoduleId` it is linked to that sub-module right away. Coaches only. */

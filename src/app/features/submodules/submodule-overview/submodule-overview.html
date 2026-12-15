@@ -1,8 +1,8 @@
 <section class="submodule-overview">
   <nav class="submodule-overview__back">
-    @if (courseId(); as courseId) {
-      <a [routerLink]="['/courses', courseId]">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to course
+    @if (courseModuleLink(); as link) {
+      <a [routerLink]="link">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to module
       </a>
     } @else {
       <a routerLink="/sub-modules">

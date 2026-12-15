@@ -13,6 +13,21 @@ h1 {
 }
 
 .course-modules {
+  &__back {
+    margin-bottom: 1.5rem;
+
+    a {
+      color: var(--lms-text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--lms-pink);
+      }
+    }
+  }
+
   &__header {
     display: flex;
     flex-wrap: wrap;
@@ -26,10 +41,6 @@ h1 {
     font-size: 0.9rem;
     color: var(--lms-text-muted);
     margin-bottom: 1rem;
-
-    &--spaced {
-      margin-top: 2.5rem;
-    }
   }
 
   &__status {
@@ -68,8 +79,11 @@ h1 {
   }
 
   &__link {
-    color: inherit;          // même couleur que le texte de la carte
+    color: inherit; // même couleur que le texte de la carte
     text-decoration: none;
-    &:hover, &:focus-visible { color: var(--lms-pink); }
+    &:hover,
+    &:focus-visible {
+      color: var(--lms-pink);
+    }
   }
 }

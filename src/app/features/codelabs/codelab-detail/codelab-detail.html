@@ -26,16 +26,6 @@
       }
     </article>
 
-    @if (courseId(); as courseId) {
-      <app-codelab-discussion [courseId]="courseId" [codelabId]="codelabId()" />
-    } @else {
-      <section class="codelab-detail__discussion" aria-labelledby="codelab-discussion">
-        <h2 id="codelab-discussion" class="codelab-detail__title font-monospace">// discussion</h2>
-        <p class="codelab-detail__status codelab-detail__unavailable">
-          <i class="bi bi-info-circle" aria-hidden="true"></i>
-          A discussion belongs to a class. Open this codelab through a course to see it.
-        </p>
-      </section>
-    }
+    <app-codelab-discussion [courseId]="courseId()" [codelabId]="codelabId()" />
   }
 </section>

@@ -146,22 +146,31 @@ export const routes: Routes = [
       import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
     canActivate: [roleGuard('COACH')],
   },
+  // Through a course, students and coaches go course -> module -> sub-module -> codelab.
+  // Each page keeps the ids of the pages above it in its route, to link back to them.
   {
-    // CDD-1: one codelab, opened from a sub-module of a course; students can open it too
-    // (GET /api/courses/{courseId}/codelabs/{id}).
-    path: 'courses/:courseId/sub-modules/:submoduleId/codelabs/:codelabId',
+    // One module of a course, with its sub-modules (GET /api/courses/{courseId}/modules/{id}).
+    path: 'courses/:courseId/modules/:moduleId',
     loadComponent: () =>
-      import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
+      import('./features/modules/module-overview/module-overview').then((m) => m.ModuleOverview),
     canActivate: [authGuard],
   },
   {
-    // SUB-3: one sub-module, opened from a course page; students can open it too
-    // (GET /api/courses/{courseId}/submodules).
-    path: 'courses/:courseId/sub-modules/:submoduleId',
+    // SUB-3: one sub-module of a module of a course, with its codelabs
+    // (GET /api/courses/{courseId}/submodules/{id}).
+    path: 'courses/:courseId/modules/:moduleId/sub-modules/:submoduleId',
     loadComponent: () =>
       import('./features/submodules/submodule-overview/submodule-overview').then(
         (m) => m.SubmoduleOverview,
       ),
+    canActivate: [authGuard],
+  },
+  {
+    // CDD-1 / CDD-2: one codelab of a course, with the discussion of the user's class(es)
+    // (GET /api/courses/{courseId}/codelabs/{id}).
+    path: 'courses/:courseId/modules/:moduleId/sub-modules/:submoduleId/codelabs/:codelabId',
+    loadComponent: () =>
+      import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
     canActivate: [authGuard],
   },
   {
