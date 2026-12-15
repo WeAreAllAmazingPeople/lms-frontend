@@ -1,0 +1,37 @@
+<section class="codelab-status card-lms" [class.codelab-status--done]="status() === 'DONE'">
+  <label class="codelab-status__title font-monospace" for="codelab-status">// my progress</label>
+
+  @if (loadError(); as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (status() === null) {
+    <p class="codelab-status__message" role="status">Loading your progress…</p>
+  } @else {
+    <div class="codelab-status__row">
+      <select
+        id="codelab-status"
+        class="form-select"
+        [disabled]="saving()"
+        (change)="change($any($event.target).value)"
+      >
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === status()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      @if (status() === 'DONE') {
+        <span class="codelab-status__done">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Done
+        </span>
+      }
+    </div>
+    <p class="codelab-status__message" role="status">
+      @if (saving()) {
+        Saving…
+      } @else if (saved()) {
+        Saved
+      }
+    </p>
+    <app-error-message [httpError]="saveError()" />
+  }
+</section>

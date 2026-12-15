@@ -59,3 +59,13 @@ export interface ModuleProgress extends ProgressCount {
 export interface CourseProgress extends ProgressCount {
   modules: ModuleProgress[];
 }
+
+/**
+ * The status of a codelab in a course progress. A codelab can be in several submodules; it has the
+ * same status in each. NOT_STARTED when the codelab is not part of the progress.
+ */
+export const statusOf = (progress: CourseProgress, codelabId: string): ProgressStatus =>
+  progress.modules
+    .flatMap((module) => module.submodules)
+    .flatMap((submodule) => submodule.codelabs)
+    .find((codelab) => codelab.codelabId === codelabId)?.status ?? 'NOT_STARTED';

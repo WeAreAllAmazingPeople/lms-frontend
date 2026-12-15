@@ -1,4 +1,4 @@
-<section class="codelab-detail">
+<section class="codelab-detail" [class.codelab-detail--done]="myStatus() === 'DONE'">
   <nav class="codelab-detail__back">
     <a [routerLink]="back().link">
       <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ back().label }}
@@ -22,6 +22,12 @@
         </a>
       }
     </header>
+
+    @if (auth.isStudent()) {
+      @if (courseId(); as courseId) {
+        <app-codelab-status [courseId]="courseId" [codelabId]="codelabId()" [(status)]="myStatus" />
+      }
+    }
 
     <article class="codelab-detail__card card-lms">
       <h2 class="codelab-detail__title font-monospace">// description</h2>

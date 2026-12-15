@@ -7,6 +7,8 @@ import { codelabClassGroupsUrl, codelabUrl, courseCodelabUrl } from '../codelab.
 import { Codelab } from '../codelab.model';
 import { AuthService } from '../../../core/auth/auth.service';
 import { courseClassGroupsUrl } from '../../courses/course.service';
+import { myCourseProgressUrl } from '../../progress/progress.service';
+import { CourseProgress } from '../../progress/progress.model';
 
 describe('CodelabDetail', () => {
   let fixture: ComponentFixture<CodelabDetail>;
@@ -30,6 +32,23 @@ describe('CodelabDetail', () => {
    */
   const flushCodelabClasses = () => http.expectOne(codelabClassGroupsUrl('cl1')).flush([]);
 
+  /** Through a course, a student's status on the codelab (PRO-1) is loaded from their course progress. */
+  const progressWith = (status: string): CourseProgress =>
+    ({
+      done: status === 'DONE' ? 1 : 0,
+      total: 1,
+      modules: [
+        {
+          moduleId: 'm1',
+          done: 0,
+          total: 1,
+          submodules: [{ submoduleId: 's1', done: 0, total: 1, codelabs: [{ codelabId: 'cl1', status }] }],
+        },
+      ],
+    }) as CourseProgress;
+  const flushProgress = (status = 'NOT_STARTED') =>
+    http.expectOne(myCourseProgressUrl('c1')).flush(progressWith(status));
+
   const render = async (
     inputs: {
       codelabId: string;
@@ -46,7 +65,7 @@ describe('CodelabDetail', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         // The course route shows the discussion (CDD-2), which reads the role from AuthService.
-        { provide: AuthService, useValue: { isCoach: () => coach } },
+        { provide: AuthService, useValue: { isCoach: () => coach, isStudent: () => !coach } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -146,6 +165,7 @@ describe('CodelabDetail', () => {
       expect(el.querySelector('h1')?.textContent).toBe('Arrays');
       // Once the codelab is shown, the discussion (CDD-2) asks which classes follow the course.
       http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress();
     });
 
     it('links back to the sub-module within the module of the course', async () => {
@@ -154,6 +174,7 @@ describe('CodelabDetail', () => {
 
       expect(backHref()).toBe('/courses/c1/modules/m1/sub-modules/s1');
       http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress();
     });
 
     it('shows the backend error when the student may not see the course', async () => {
@@ -178,6 +199,7 @@ describe('CodelabDetail', () => {
       expect(backHref()).toBe('/courses/c1/codelabs');
       // The discussion shows the classes of this course.
       http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress();
     });
   });
 
@@ -198,6 +220,43 @@ describe('CodelabDetail', () => {
 
       expect(editHref()).toBeUndefined();
       http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress();
+    });
+  });
+
+  describe('progress (PRO-1)', () => {
+    const page = () => el.querySelector('.codelab-detail') as HTMLElement;
+
+    it('given a student on a course route, shows their status and a green border when done', async () => {
+      await render({ codelabId: 'cl1', courseId: 'c1' });
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+      http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress('DONE');
+      await fixture.whenStable();
+
+      expect(el.querySelector('app-codelab-status')).not.toBeNull();
+      expect(page().classList).toContain('codelab-detail--done');
+    });
+
+    it('given a student whose codelab is not done, shows no green border', async () => {
+      await render({ codelabId: 'cl1', courseId: 'c1' });
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+      http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+      flushProgress('BUSY');
+      await fixture.whenStable();
+
+      expect(page().classList).not.toContain('codelab-detail--done');
+    });
+
+    it('given a coach on a course route, shows no status', async () => {
+      await render({ codelabId: 'cl1', courseId: 'c1' }, { coach: true });
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+      http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+
+      expect(el.querySelector('app-codelab-status')).toBeNull();
     });
   });
 });

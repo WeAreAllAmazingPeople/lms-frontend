@@ -60,6 +60,9 @@ export class AuthService {
 
   readonly isCoach = computed(() => this.hasRole('COACH'));
 
+  /** Only students have progress (PRO-1). */
+  readonly isStudent = computed(() => this.hasRole('STUDENT'));
+
   /** How the user is described in the UI: 'coach' or 'student'. */
   readonly roleLabel = computed(() => (this.isCoach() ? 'coach' : 'student'));
 

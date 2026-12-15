@@ -14,6 +14,15 @@ h1 {
 }
 
 .codelab-detail {
+  border-radius: var(--lms-radius);
+
+  // PRO-1: a codelab the student marked as done gets a green border around the whole page.
+  // An outline takes no space, so the page does not move when it appears.
+  &--done {
+    outline: 2px solid var(--lms-success);
+    outline-offset: 0.75rem;
+  }
+
   &__back {
     margin-bottom: 1.5rem;
 
