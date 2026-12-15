@@ -57,6 +57,8 @@
   <app-overview-row
     title="codelabs"
     icon="bi-code-square"
-    unavailableText="Codelabs are not available yet."
+    [state]="codelabs()"
+    seeAllLink="/codelabs"
+    emptyText="There are no codelabs yet. Create the first one."
   />
 </section>

@@ -1,0 +1,31 @@
+<section class="codelab-detail">
+  <nav class="codelab-detail__back">
+    <a [routerLink]="back().link">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ back().label }}
+    </a>
+  </nav>
+
+  @if (state().loading) {
+    <p class="codelab-detail__status" role="status">Loading codelab…</p>
+  } @else if (state().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (state().data; as codelab) {
+    <header class="codelab-detail__header">
+      <i class="bi bi-code-square" aria-hidden="true"></i>
+      <h1>{{ codelab.name }}</h1>
+    </header>
+
+    <article class="codelab-detail__card card-lms">
+      <h2 class="codelab-detail__title font-monospace">// description</h2>
+      <p class="codelab-detail__description">{{ codelab.description }}</p>
+
+      @if (codelab.url; as url) {
+        <a class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open codelab
+        </a>
+      }
+    </article>
+
+    <app-codelab-discussion [courseId]="courseId()" [codelabId]="codelabId()" />
+  }
+</section>

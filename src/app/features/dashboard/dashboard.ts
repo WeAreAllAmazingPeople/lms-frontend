@@ -6,6 +6,7 @@ import { ModuleService } from '../modules/module.service';
 import { loadSignal } from '../../shared/data/load-state';
 import { OverviewRow } from '../../shared/components/overview-row/overview-row';
 import { SubmoduleService } from '../submodules/submodule.service';
+import { CodelabService } from '../codelabs/codelab.service';
 
 /** A "Create ..." button at the top of the dashboard. Without `link` it is not available yet. */
 interface CreateAction {
@@ -57,5 +58,11 @@ export class Dashboard {
     inject(SubmoduleService)
       .getSubmodules()
       .pipe(map((submodules) => submodules.map((s) => ({...s, link: ['/sub-modules', s.id]}))))
+  );
+
+  protected readonly codelabs = loadSignal(
+    inject(CodelabService)
+      .getCodelabs()
+      .pipe(map((codelabs) => codelabs.map((c) => ({ ...c, link: ['/codelabs', c.id] })))),
   );
 }

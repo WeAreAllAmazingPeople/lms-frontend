@@ -1,9 +1,22 @@
 <section class="course-modules">
+  <nav class="course-modules__back">
+    @if (courseId(); as courseId) {
+      <a [routerLink]="['/courses', courseId]">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to course
+      </a>
+    } @else {
+      <a routerLink="/modules"> <i class="bi bi-arrow-left" aria-hidden="true"></i> All modules </a>
+    }
+  </nav>
+
   <header class="course-modules__header">
     <h1>{{ module()?.name ?? 'Module' }}</h1>
-    <a class="btn btn-primary" [routerLink]="['/modules', moduleId(), 'sub-modules', 'new']">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i> Create sub-module
-    </a>
+    <!-- Sub-modules are created in the coach's library, not within a course. -->
+    @if (!courseId()) {
+      <a class="btn btn-primary" [routerLink]="['/modules', moduleId(), 'sub-modules', 'new']">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Create sub-module
+      </a>
+    }
   </header>
   <h2 class="course-modules__title font-monospace">// sub-modules</h2>
 
@@ -16,7 +29,7 @@
       @for (submodule of submodules(); track submodule.id) {
         <li class="module-list__item card-lms">
           <i class="bi bi-diagram-3" aria-hidden="true"></i>
-          <a class="module-list__link" [routerLink]="['/sub-modules', submodule.id]">{{
+          <a class="module-list__link" [routerLink]="submoduleLink()(submodule.id)">{{
             submodule.name
           }}</a>
         </li>

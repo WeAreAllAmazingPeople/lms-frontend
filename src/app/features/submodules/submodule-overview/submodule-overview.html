@@ -1,8 +1,8 @@
 <section class="submodule-overview">
   <nav class="submodule-overview__back">
-    @if (courseId(); as courseId) {
-      <a [routerLink]="['/courses', courseId]">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to course
+    @if (courseModuleLink(); as link) {
+      <a [routerLink]="link">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to module
       </a>
     } @else {
       <a routerLink="/sub-modules">
@@ -22,8 +22,23 @@
     </header>
 
     <h2 class="submodule-overview__title font-monospace">// codelabs</h2>
-    <p class="submodule-overview__status submodule-overview__unavailable">
-      <i class="bi bi-cone-striped" aria-hidden="true"></i> Codelabs are not available yet.
-    </p>
+    @if (codelabs().loading) {
+      <p class="submodule-overview__status" role="status">Loading codelabs…</p>
+    } @else if (codelabs().error; as error) {
+      <app-error-message [httpError]="error" />
+    } @else {
+      <ol class="codelab-list">
+        @for (codelab of codelabs().data; track codelab.id) {
+          <li>
+            <a class="codelab-list__item card-lms" [routerLink]="codelabLink()(codelab.id)">
+              <i class="bi bi-code-square" aria-hidden="true"></i>
+              <span>{{ codelab.name }}</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="submodule-overview__status">This sub-module has no codelabs yet.</li>
+        }
+      </ol>
+    }
   }
 </section>

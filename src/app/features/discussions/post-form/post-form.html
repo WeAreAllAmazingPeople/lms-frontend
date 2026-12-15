@@ -1,0 +1,60 @@
+<form class="post-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label [for]="idPrefix() + '-content'" class="form-label">{{ label() }}</label>
+  <textarea
+    [id]="idPrefix() + '-content'"
+    class="form-control"
+    rows="3"
+    formControlName="content"
+    [attr.maxlength]="maxLength"
+    [attr.aria-describedby]="idPrefix() + '-count'"
+    [class.is-invalid]="form.controls.content.invalid && form.controls.content.touched"
+  ></textarea>
+  <div class="post-form__under-text">
+    <app-error-message [control]="form.controls.content" />
+    <small class="post-form__count" [id]="idPrefix() + '-count'">
+      {{ length() }}/{{ maxLength }} characters
+    </small>
+  </div>
+
+  <fieldset class="post-form__moods">
+    <legend class="form-label">Mood <span class="text-muted">(optional)</span></legend>
+    <input
+      type="radio"
+      class="btn-check"
+      formControlName="mood"
+      [value]="null"
+      [id]="idPrefix() + '-mood-none'"
+    />
+    <label class="btn btn-sm btn-outline-secondary" [for]="idPrefix() + '-mood-none'">None</label>
+    @for (mood of moods; track mood.value) {
+      <input
+        type="radio"
+        class="btn-check"
+        formControlName="mood"
+        [value]="mood.value"
+        [id]="idPrefix() + '-mood-' + mood.value"
+      />
+      <label
+        class="btn btn-sm btn-outline-secondary post-form__mood"
+        [for]="idPrefix() + '-mood-' + mood.value"
+        [title]="mood.label"
+      >
+        <span aria-hidden="true">{{ mood.emoji }}</span>
+        <span class="visually-hidden">{{ mood.label }}</span>
+      </label>
+    }
+  </fieldset>
+
+  <app-error-message [httpError]="error()" />
+
+  <div class="post-form__actions">
+    @if (cancellable()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">
+        Cancel
+      </button>
+    }
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      <i class="bi bi-send" aria-hidden="true"></i> {{ submitLabel() }}
+    </button>
+  </div>
+</form>

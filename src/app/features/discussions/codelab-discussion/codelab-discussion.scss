@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.discussion {
+  &__title {
+    font-size: 0.9rem;
+    color: var(--lms-text-muted);
+    margin-bottom: 1rem;
+  }
+
+  &__status {
+    color: var(--lms-text-muted);
+  }
+
+  &__class {
+    margin-bottom: 1.5rem;
+
+    .form-select {
+      max-width: 320px;
+    }
+
+    .discussion__status {
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  &__hint {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--lms-text-muted);
+  }
+
+  &__new {
+    padding: 1.25rem;
+  }
+}
+
+.thread-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.thread {
+  padding: 1.25rem;
+
+  &__reply {
+    padding-left: 0;
+    margin-top: 0.5rem;
+  }
+
+  &__reply-form {
+    margin-top: 1rem;
+  }
+}
+
+// Replies are one level deep, indented under their post.
+.reply-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid var(--lms-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

@@ -18,6 +18,10 @@ export const submodulesUrl = (moduleId: string) => `${moduleUrl(moduleId)}/submo
 export const courseSubmodulesUrl = (courseId: string) =>
   `/api/courses/${encodeURIComponent(courseId)}/submodules`;
 
+/** The sub-modules of one module of one course; 404 when the module is not part of it. */
+export const courseModuleSubmodulesUrl = (courseId: string, moduleId: string) =>
+  `${courseSubmodulesUrl(courseId)}?moduleId=${encodeURIComponent(moduleId)}`;
+
 /** One sub-module of one course; 404 when it is not part of that course. */
 export const courseSubmoduleUrl = (courseId: string, submoduleId: string) =>
   `${courseSubmodulesUrl(courseId)}/${encodeURIComponent(submoduleId)}`;
@@ -48,6 +52,14 @@ export class SubmoduleService {
    */
   getSubmodulesForCourse(courseId: string): Observable<Submodule[]> {
     return this.http.get<Submodule[]>(courseSubmodulesUrl(courseId));
+  }
+
+  /**
+   * The sub-modules of one module of a course, in the order of the module
+   * (`CourseSubmoduleController`, `?moduleId=`). Coaches, and students who may see that course.
+   */
+  getSubmodulesForCourseModule(courseId: string, moduleId: string): Observable<Submodule[]> {
+    return this.http.get<Submodule[]>(courseModuleSubmodulesUrl(courseId, moduleId));
   }
 
   /**
