@@ -6,6 +6,7 @@ import { Codelab } from '../codelab.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
 import { CodelabDiscussion } from '../../discussions/codelab-discussion/codelab-discussion';
+import { AuthService } from '../../../core/auth/auth.service';
 
 /** Where the "back" link of the page goes. */
 interface BackLink {
@@ -36,6 +37,8 @@ interface BackLink {
 })
 export class CodelabDetail implements OnInit {
   private readonly codelabService = inject(CodelabService);
+  /** COD-2: only coaches get the "Edit codelab" button. */
+  protected readonly auth = inject(AuthService);
 
   /** Filled from the route parameter `:codelabId`. */
   readonly codelabId = input.required<string>();

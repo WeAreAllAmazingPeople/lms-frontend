@@ -38,6 +38,14 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    // COU-3: overview of all modules of a course. Keep this after static routes such as
+    // 'courses/new': the router takes the first match, and ':courseId' also matches 'new'.
+    path: 'courses/:courseId',
+    loadComponent: () =>
+      import('./features/modules/course-modules/course-modules').then((m) => m.CourseModules),
+    canActivate: [authGuard],
+  },
+  {
     // COU-2: rename a course (coaches only).
     path: 'courses/:courseId/edit',
     loadComponent: () =>
@@ -53,11 +61,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    // COU-3: overview of all modules of a course. Keep this after static routes such as
-    // 'courses/new': the router takes the first match, and ':courseId' also matches 'new'.
-    path: 'courses/:courseId',
+    // COD-3 / CDD-1: one codelab, opened from the codelabs overview of a course; students can
+    // open it too (GET /api/courses/{courseId}/codelabs/{id}).
+    path: 'courses/:courseId/codelabs/:codelabId',
     loadComponent: () =>
-      import('./features/modules/course-modules/course-modules').then((m) => m.CourseModules),
+      import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
     canActivate: [authGuard],
   },
   {
@@ -145,6 +153,13 @@ export const routes: Routes = [
     path: 'codelabs/:codelabId',
     loadComponent: () =>
       import('./features/codelabs/codelab-detail/codelab-detail').then((m) => m.CodelabDetail),
+    canActivate: [roleGuard('COACH')],
+  },
+  {
+    // COD-2: edit a codelab (coaches only).
+    path: 'codelabs/:codelabId/edit',
+    loadComponent: () =>
+      import('./features/codelabs/edit-codelab/edit-codelab').then((m) => m.EditCodelab),
     canActivate: [roleGuard('COACH')],
   },
   {

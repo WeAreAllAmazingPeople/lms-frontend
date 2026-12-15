@@ -21,7 +21,12 @@ describe('CodelabDetail', () => {
 
   const backHref = () => el.querySelector('.codelab-detail__back a')?.getAttribute('href');
 
-  const render = async (inputs: { codelabId: string; submoduleId?: string; courseId?: string }) => {
+  const editHref = () => el.querySelector('.codelab-detail__edit')?.getAttribute('href');
+
+  const render = async (
+    inputs: { codelabId: string; submoduleId?: string; courseId?: string },
+    { coach = false } = {},
+  ) => {
     await TestBed.configureTestingModule({
       imports: [CodelabDetail],
       providers: [
@@ -29,7 +34,7 @@ describe('CodelabDetail', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         // The course route shows the discussion (CDD-2), which reads the role from AuthService.
-        { provide: AuthService, useValue: { isCoach: () => false } },
+        { provide: AuthService, useValue: { isCoach: () => coach } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -126,6 +131,24 @@ describe('CodelabDetail', () => {
 
       expect(el.querySelector('app-error-message')).not.toBeNull();
       expect(el.querySelector('h1')).toBeNull();
+    });
+  });
+
+  describe('edit button (COD-2)', () => {
+    it('given a coach, links to the edit page of the codelab', async () => {
+      await render({ codelabId: 'cl1' }, { coach: true });
+      http.expectOne(codelabUrl('cl1')).flush(arrays);
+      await fixture.whenStable();
+
+      expect(editHref()).toBe('/codelabs/cl1/edit');
+    });
+
+    it('given a student, shows no edit button', async () => {
+      await render({ codelabId: 'cl1', courseId: 'c1' });
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+
+      expect(editHref()).toBeUndefined();
     });
   });
 });

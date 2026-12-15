@@ -65,6 +65,8 @@ describe('CodelabList', () => {
   it('given the backend fails, shows the error', async () => {
     await render(throwError(() => new HttpErrorResponse({ status: 0 })));
 
-    expect(el.querySelector('app-error-message')?.textContent).toContain('Cannot reach the server.');
+    expect(el.querySelector('app-error-message')?.textContent).toContain(
+      'Cannot reach the server.',
+    );
   });
 });

@@ -1,11 +1,11 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {CreateCodelab} from './create-codelab';
-import {CodelabService} from '../codelab.service';
-import {CourseService} from '../../courses/course.service';
-import {ModuleService} from '../../modules/module.service';
-import {SubmoduleService} from '../../submodules/submodule.service';
-import {provideRouter, Router} from '@angular/router';
-import {of} from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CreateCodelab } from './create-codelab';
+import { CodelabService } from '../codelab.service';
+import { CourseService } from '../../courses/course.service';
+import { ModuleService } from '../../modules/module.service';
+import { SubmoduleService } from '../../submodules/submodule.service';
+import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('CreateCodelab', () => {
   let fixture: ComponentFixture<CreateCodelab>;
@@ -40,7 +40,10 @@ describe('CreateCodelab', () => {
       providers: [
         provideRouter([]),
         { provide: CodelabService, useValue: { createCodelab } },
-        { provide: CourseService, useValue: { getCourses: () => of([{ id: 'c1', name: 'Java Backend' }]) } },
+        {
+          provide: CourseService,
+          useValue: { getCourses: () => of([{ id: 'c1', name: 'Java Backend' }]) },
+        },
         { provide: ModuleService, useValue: { getModulesForCourse } },
         {
           provide: SubmoduleService,
@@ -71,7 +74,7 @@ describe('CreateCodelab', () => {
     });
   });
 
-  it('shows the module dropdown only once a course is picked, with that course\'s modules', async () => {
+  it("shows the module dropdown only once a course is picked, with that course's modules", async () => {
     expect(el.querySelector('#codelab-module')).toBeNull();
 
     await pick('#codelab-course', 'c1');

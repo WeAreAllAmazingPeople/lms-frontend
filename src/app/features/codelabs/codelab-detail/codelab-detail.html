@@ -13,6 +13,14 @@
     <header class="codelab-detail__header">
       <i class="bi bi-code-square" aria-hidden="true"></i>
       <h1>{{ codelab.name }}</h1>
+      @if (auth.isCoach()) {
+        <a
+          class="btn btn-outline-secondary codelab-detail__edit"
+          [routerLink]="['/codelabs', codelab.id, 'edit']"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i> Edit codelab
+        </a>
+      }
     </header>
 
     <article class="codelab-detail__card card-lms">

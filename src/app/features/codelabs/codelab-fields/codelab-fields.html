@@ -1,0 +1,46 @@
+<ng-container [formGroup]="group()">
+  <div class="mb-3">
+    <label for="codelab-name" class="form-label">Name</label>
+    <input
+      id="codelab-name"
+      type="text"
+      class="form-control"
+      formControlName="name"
+      [attr.maxlength]="limits.name"
+      [class.is-invalid]="group().controls.name.invalid && group().controls.name.touched"
+      autocomplete="off"
+    />
+    <app-error-message [control]="group().controls.name" />
+  </div>
+
+  <div class="mb-3">
+    <label for="codelab-description" class="form-label">Description</label>
+    <textarea
+      id="codelab-description"
+      class="form-control"
+      rows="4"
+      formControlName="description"
+      [attr.maxlength]="limits.description"
+      [class.is-invalid]="
+        group().controls.description.invalid && group().controls.description.touched
+      "
+    ></textarea>
+    <app-error-message [control]="group().controls.description" />
+  </div>
+
+  <div class="mb-3">
+    <label for="codelab-url" class="form-label"
+      >URL <span class="text-muted">(optional)</span></label
+    >
+    <input
+      id="codelab-url"
+      type="url"
+      class="form-control"
+      formControlName="url"
+      [attr.maxlength]="limits.url"
+      [class.is-invalid]="group().controls.url.invalid && group().controls.url.touched"
+      placeholder="https://…"
+    />
+    <app-error-message [control]="group().controls.url" />
+  </div>
+</ng-container>
