@@ -9,8 +9,8 @@ describe('MyClasses', () => {
   let el: HTMLElement;
   let http: HttpTestingController;
 
-  const java: ClassGroup = { id: '1', name: 'JAVA_2026_09' };
-  const dotnet: ClassGroup = { id: '2', name: 'DOTNET_2026_09' };
+  const java: ClassGroup = { id: '1', name: 'JAVA_2026_09', courseId: null };
+  const dotnet: ClassGroup = { id: '2', name: 'DOTNET_2026_09', courseId: null };
 
   const myClasses = () =>
     Array.from(el.querySelectorAll('.my-classes__list li')).map((li) => li.textContent?.trim());
