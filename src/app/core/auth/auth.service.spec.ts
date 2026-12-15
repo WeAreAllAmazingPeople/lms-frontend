@@ -50,6 +50,12 @@ describe('AuthService', () => {
       expect(auth.roleLabel()).toBe('coach');
     });
 
+    it('treats a user with both the coach and the student role as a coach, not a student', () => {
+      kc.loginAs({ roles: ['coach', 'student'] });
+      expect(auth.isCoach()).toBe(true);
+      expect(auth.isStudent()).toBe(false);
+    });
+
     it('ignores client roles', () => {
       kc.loginAs({
         roles: ['student'],
