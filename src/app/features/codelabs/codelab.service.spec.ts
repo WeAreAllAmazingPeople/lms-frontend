@@ -30,7 +30,7 @@ describe('CodelabService', () => {
   it('builds the codelab URLs', () => {
     expect(codelabUrl('cl1')).toBe('/api/codelabs/cl1');
     expect(submoduleCodelabsUrl('s1')).toBe('/api/submodules/s1/codelabs');
-    expect(courseSubmoduleCodelabsUrl('c1', 's1')).toBe('/api/courses/c1/submodules/s1/codelabs');
+    expect(courseSubmoduleCodelabsUrl('c1', 's1')).toBe('/api/courses/c1/codelabs?submoduleId=s1');
     expect(courseCodelabUrl('c1', 'cl1')).toBe('/api/courses/c1/codelabs/cl1');
   });
 
@@ -39,6 +39,16 @@ describe('CodelabService', () => {
     service.getCodelabs().subscribe((c) => (result = c));
 
     const req = http.expectOne(CODELABS_URL);
+    expect(req.request.method).toBe('GET');
+    req.flush([codelab]);
+    expect(result).toEqual([codelab]);
+  });
+
+  it('gets the codelabs of a course with GET /api/courses/{courseId}/codelabs', () => {
+    let result: Codelab[] | undefined;
+    service.getCodelabsForCourse('c1').subscribe((r) => (result = r));
+
+    const req = http.expectOne('/api/courses/c1/codelabs');
     expect(req.request.method).toBe('GET');
     req.flush([codelab]);
     expect(result).toEqual([codelab]);
@@ -68,5 +78,15 @@ describe('CodelabService', () => {
       expect(req.request.method).toBe('GET');
       req.flush([]);
     }
+  });
+
+  it('updates a codelab with PUT /api/codelabs/{id}', () => {
+    const request = { name: 'Arrays', description: 'Practice arrays', url: null };
+    service.updateCodelab('cl1', request).subscribe();
+
+    const req = http.expectOne(codelabUrl('cl1'));
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(request);
+    req.flush(codelab);
   });
 });

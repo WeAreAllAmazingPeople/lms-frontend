@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Codelab, CreateCodelabRequest } from './codelab.model';
+import { Codelab, CreateCodelabRequest, UpdateCodelabRequest } from './codelab.model';
 import { submoduleUrl } from '../submodules/submodule.service';
 
 /** The codelab library: all codelabs, linked to a sub-module or not. */
@@ -11,7 +11,8 @@ export const CODELABS_URL = '/api/codelabs';
 export const codelabUrl = (codelabId: string) => `${CODELABS_URL}/${encodeURIComponent(codelabId)}`;
 
 /** The codelabs linked to one sub-module, in the order of that sub-module. */
-export const submoduleCodelabsUrl = (submoduleId: string) => `${submoduleUrl(submoduleId)}/codelabs`;
+export const submoduleCodelabsUrl = (submoduleId: string) =>
+  `${submoduleUrl(submoduleId)}/codelabs`;
 
 /** All codelabs of one course. */
 export const courseCodelabsUrl = (courseId: string) =>
@@ -40,17 +41,9 @@ export class CodelabService {
     return this.http.get<Codelab>(codelabUrl(codelabId));
   }
 
-  /** The codelabs of one sub-module. Coaches only (`SubmoduleCodelabController`). */
-  getCodelabsForSubmodule(submoduleId: string): Observable<Codelab[]> {
-    return this.http.get<Codelab[]>(submoduleCodelabsUrl(submoduleId));
-  }
-
-  /**
-   * The codelabs of one sub-module of a course, in the order of the sub-module
-   * (`CourseCodelabController`, `?submoduleId=`). Coaches, and students who may see that course.
-   */
-  getCodelabsForCourseSubmodule(courseId: string, submoduleId: string): Observable<Codelab[]> {
-    return this.http.get<Codelab[]>(courseSubmoduleCodelabsUrl(courseId, submoduleId));
+  /** All distinct codelabs of a course, by name. Coaches, and students who may see that course. */
+  getCodelabsForCourse(courseId: string): Observable<Codelab[]> {
+    return this.http.get<Codelab[]>(courseCodelabsUrl(courseId));
   }
 
   /**
@@ -61,8 +54,26 @@ export class CodelabService {
     return this.http.get<Codelab>(courseCodelabUrl(courseId, codelabId));
   }
 
+  /**
+   * The codelabs of one sub-module of a course, in the order of the sub-module
+   * (`CourseCodelabController`, `?submoduleId=`). Coaches, and students who may see that course.
+   */
+  getCodelabsForCourseSubmodule(courseId: string, submoduleId: string): Observable<Codelab[]> {
+    return this.http.get<Codelab[]>(courseSubmoduleCodelabsUrl(courseId, submoduleId));
+  }
+
+  /** The codelabs of one sub-module. Coaches only (`SubmoduleCodelabController`). */
+  getCodelabsForSubmodule(submoduleId: string): Observable<Codelab[]> {
+    return this.http.get<Codelab[]>(submoduleCodelabsUrl(submoduleId));
+  }
+
   /** Creates a codelab; with a `submoduleId` it is linked to that sub-module right away. Coaches only. */
   createCodelab(request: CreateCodelabRequest): Observable<Codelab> {
     return this.http.post<Codelab>(CODELABS_URL, request);
+  }
+
+  /** COD-2: saves the new name, description and url of a codelab. Coaches only. */
+  updateCodelab(codelabId: string, request: UpdateCodelabRequest): Observable<Codelab> {
+    return this.http.put<Codelab>(codelabUrl(codelabId), request);
   }
 }
