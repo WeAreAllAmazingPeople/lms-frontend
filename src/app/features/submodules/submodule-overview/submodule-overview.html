@@ -27,12 +27,28 @@
     } @else if (codelabs().error; as error) {
       <app-error-message [httpError]="error" />
     } @else {
+      <app-error-message [httpError]="progressError()" />
       <ol class="codelab-list">
         @for (codelab of codelabs().data; track codelab.id) {
+          @let status = statusOfCodelab()(codelab.id);
           <li>
-            <a class="codelab-list__item card-lms" [routerLink]="codelabLink()(codelab.id)">
-              <i class="bi bi-code-square" aria-hidden="true"></i>
-              <span>{{ codelab.name }}</span>
+            <a
+              class="codelab-list__item card-lms"
+              [class.codelab-list__item--done]="status?.done"
+              [routerLink]="codelabLink()(codelab.id)"
+            >
+              <i
+                class="bi"
+                [class.bi-code-square]="!status?.done"
+                [class.bi-check-circle-fill]="status?.done"
+                aria-hidden="true"
+              ></i>
+              <span class="codelab-list__text">
+                <span>{{ codelab.name }}</span>
+                @if (status) {
+                  <span class="codelab-list__status">{{ status.label }}</span>
+                }
+              </span>
             </a>
           </li>
         } @empty {

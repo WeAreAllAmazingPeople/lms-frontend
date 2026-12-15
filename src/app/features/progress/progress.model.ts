@@ -19,6 +19,10 @@ export const PROGRESS_STATUSES: readonly { value: ProgressStatus; label: string 
   { value: 'DONE', label: 'Done' },
 ];
 
+/** The label of a status as the student sees it, e.g. 'Feedback needed'. */
+export const statusLabel = (status: ProgressStatus): string =>
+  PROGRESS_STATUSES.find((option) => option.value === status)?.label ?? status;
+
 /** Body of PUT /api/courses/{courseId}/codelabs/{codelabId}/progress. */
 export interface UpdateProgressRequest {
   status: ProgressStatus;

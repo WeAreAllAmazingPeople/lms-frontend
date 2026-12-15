@@ -76,9 +76,31 @@ h1 {
       flex-shrink: 0;
     }
 
+    // PRO-1: a codelab the student marked as done.
+    &--done {
+      border-color: var(--lms-success);
+      background: var(--lms-success-soft);
+
+      .bi,
+      .codelab-list__status {
+        color: var(--lms-success);
+      }
+    }
+
     &:hover,
     &:focus-visible {
       border-color: var(--lms-pink);
     }
   }
+}
+
+.codelab-list__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.codelab-list__status {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--lms-text-muted);
 }
