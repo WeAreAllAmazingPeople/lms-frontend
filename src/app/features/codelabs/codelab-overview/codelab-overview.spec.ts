@@ -78,6 +78,8 @@ describe('CodelabOverview', () => {
     http.expectOne(courseCodelabsUrl(courseId)).flush([]);
     await fixture.whenStable();
 
-    expect(el.querySelector('.codelab-overview__back')?.getAttribute('href')).toBe('/courses/course-1');
+    expect(el.querySelector('.codelab-overview__back')?.getAttribute('href')).toBe(
+      '/courses/course-1',
+    );
   });
 });

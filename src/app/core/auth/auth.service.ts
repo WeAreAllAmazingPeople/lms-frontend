@@ -1,7 +1,7 @@
-import {computed, inject, Injectable} from '@angular/core';
-import {DOCUMENT} from '@angular/common';
+import { computed, inject, Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import Keycloak from 'keycloak-js';
-import {KEYCLOAK_EVENT_SIGNAL} from 'keycloak-angular';
+import { KEYCLOAK_EVENT_SIGNAL } from 'keycloak-angular';
 
 export type AppRole = 'STUDENT' | 'COACH';
 

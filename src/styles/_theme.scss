@@ -10,12 +10,12 @@
   --lms-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   // Brand
-  --lms-pink: #c2185b;            // 5.9:1 on white
+  --lms-pink: #c2185b; // 5.9:1 on white
   --lms-pink-rgb: 194, 24, 91;
   --lms-purple: #6d28d9;
   --lms-purple-rgb: 109, 40, 217;
   --lms-cyan: #0e7490;
-  --lms-on-accent: #ffffff;       // text on pink buttons
+  --lms-on-accent: #ffffff; // text on pink buttons
   --lms-gradient: linear-gradient(135deg, #db2777 0%, #9333ea 55%, #0891b2 100%);
 
   // Surfaces & text
@@ -24,11 +24,11 @@
   --lms-surface-2: #f4eef8;
   --lms-border: #e9e1f0;
   --lms-text: #1e1530;
-  --lms-text-muted: #645877;      // 6.4:1 on white
+  --lms-text-muted: #645877; // 6.4:1 on white
   --lms-accent-soft: rgba(194, 24, 91, 0.08);
 
   // Decoration
-  --lms-glow-1: rgba(219, 39, 119, 0.10);
+  --lms-glow-1: rgba(219, 39, 119, 0.1);
   --lms-glow-2: rgba(8, 145, 178, 0.08);
   --lms-grid-dot: rgba(30, 21, 48, 0.07);
   --lms-shadow: 0 1px 2px rgba(30, 21, 48, 0.04), 0 8px 24px rgba(30, 21, 48, 0.06);
@@ -55,19 +55,19 @@
 }
 
 [data-bs-theme='dark'] {
-  --lms-pink: #f472b6;            // 7.9:1 on bg
+  --lms-pink: #f472b6; // 7.9:1 on bg
   --lms-pink-rgb: 244, 114, 182;
   --lms-purple: #a78bfa;
   --lms-purple-rgb: 167, 139, 250;
   --lms-cyan: #22d3ee;
-  --lms-on-accent: #1a0b14;       // dark text on light pink
+  --lms-on-accent: #1a0b14; // dark text on light pink
 
   --lms-bg: #0e0a18;
   --lms-surface: #161026;
   --lms-surface-2: #1f1733;
   --lms-border: #2b2142;
   --lms-text: #eee9f7;
-  --lms-text-muted: #a99cc0;      // 7.5:1 on bg
+  --lms-text-muted: #a99cc0; // 7.5:1 on bg
   --lms-accent-soft: rgba(244, 114, 182, 0.12);
 
   --lms-glow-1: rgba(236, 72, 153, 0.16);

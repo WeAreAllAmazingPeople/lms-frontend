@@ -3,10 +3,11 @@
 /* Fonts: Inter for UI text, JetBrains Mono for the "code" details */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-
 html {
   color-scheme: light;
-  &[data-bs-theme='dark'] { color-scheme: dark; }
+  &[data-bs-theme='dark'] {
+    color-scheme: dark;
+  }
 }
 
 body {
@@ -21,7 +22,9 @@ body {
     radial-gradient(var(--lms-grid-dot) 1px, transparent 1px) 0 0 / 22px 22px,
     var(--lms-bg);
   background-attachment: fixed;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 ::selection {
@@ -84,7 +87,9 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }

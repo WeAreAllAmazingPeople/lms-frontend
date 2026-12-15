@@ -7,7 +7,8 @@ import {
   MODULES_URL,
   moduleUrl,
   modulesUrl,
-} from './module.service';import { Module } from './module.model';
+} from './module.service';
+import { Module } from './module.model';
 
 describe('ModuleService', () => {
   let service: ModuleService;

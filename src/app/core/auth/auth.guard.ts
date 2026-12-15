@@ -1,13 +1,10 @@
-import {inject} from '@angular/core';
-import {CanActivateFn, Router} from '@angular/router';
-import {AuthGuardData, createAuthGuard} from 'keycloak-angular';
-import {AppRole, AuthService} from './auth.service';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthGuardData, createAuthGuard } from 'keycloak-angular';
+import { AppRole, AuthService } from './auth.service';
 
 const realmRoles = ({ grantedRoles }: AuthGuardData): string[] =>
-  (grantedRoles.realmRoles ?? [])
-    .map((role) => role.toUpperCase(),
-  );
-
+  (grantedRoles.realmRoles ?? []).map((role) => role.toUpperCase());
 
 /** Only for logged-in users; anyone else is sent to the Keycloak login page and back to this url. */
 export const authGuard: CanActivateFn = createAuthGuard<CanActivateFn>(

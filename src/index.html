@@ -10,7 +10,7 @@
       document.documentElement.setAttribute(
         'data-bs-theme',
         localStorage.getItem('lms-theme') ||
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
       );
     </script>
   </head>

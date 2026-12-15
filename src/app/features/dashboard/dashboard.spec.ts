@@ -1,13 +1,13 @@
 import { SubmoduleService } from '../submodules/submodule.service';
 import { Submodule } from '../submodules/submodule.model';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {HttpErrorResponse} from '@angular/common/http';
-import {provideRouter} from '@angular/router';
-import {Observable, of, Subject, throwError} from 'rxjs';
-import {Dashboard} from './dashboard';
-import {CourseService} from '../courses/course.service';
-import {Course} from '../courses/course.model';
-import {ModuleService} from '../modules/module.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { Observable, of, Subject, throwError } from 'rxjs';
+import { Dashboard } from './dashboard';
+import { CourseService } from '../courses/course.service';
+import { Course } from '../courses/course.model';
+import { ModuleService } from '../modules/module.service';
 import { Module } from '../modules/module.model';
 import { CodelabService } from '../codelabs/codelab.service';
 import { Codelab } from '../codelabs/codelab.model';
@@ -67,7 +67,7 @@ describe('Dashboard', () => {
       '/courses/new',
       '/modules/new',
       '/sub-modules/new',
-      '/codelabs/new'
+      '/codelabs/new',
     ]);
     const disabled = el.querySelectorAll<HTMLButtonElement>('.dashboard__actions button:disabled');
     expect(disabled.length).toBe(0);
@@ -161,6 +161,4 @@ describe('Dashboard', () => {
     );
     expect(row('courses').querySelector('app-error-message .alert')).toBeNull();
   });
-
-
 });

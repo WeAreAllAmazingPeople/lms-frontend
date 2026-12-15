@@ -1,6 +1,8 @@
 .error-code {
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: .75rem;
-  opacity: .75;
+  font-size: 0.75rem;
+  opacity: 0.75;
 }
-.error-backend { border-left: 4px solid var(--bs-danger); }
+.error-backend {
+  border-left: 4px solid var(--bs-danger);
+}

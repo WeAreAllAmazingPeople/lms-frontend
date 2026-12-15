@@ -157,6 +157,13 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    // COD-2: edit a codelab (coaches only).
+    path: 'codelabs/:codelabId/edit',
+    loadComponent: () =>
+      import('./features/codelabs/edit-codelab/edit-codelab').then((m) => m.EditCodelab),
+    canActivate: [roleGuard('COACH')],
+  },
+  {
     // CDD-1: one codelab, opened by a coach from a sub-module page; links back to it.
     path: 'sub-modules/:submoduleId/codelabs/:codelabId',
     loadComponent: () =>

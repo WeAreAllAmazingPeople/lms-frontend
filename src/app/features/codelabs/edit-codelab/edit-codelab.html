@@ -1,0 +1,22 @@
+<section class="create-course card-lms">
+  <h1>Edit codelab</h1>
+
+  @if (loading()) {
+    <p role="status">Loading codelab…</p>
+  } @else if (loadError(); as loadError) {
+    <app-error-message [httpError]="loadError" />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-codelab-fields [group]="form" />
+
+      <app-error-message [httpError]="error()" />
+
+      <div class="create-course__actions">
+        <a class="btn btn-outline-secondary" [routerLink]="['/codelabs', codelabId()]">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <i class="bi bi-check-lg" aria-hidden="true"></i> Save
+        </button>
+      </div>
+    </form>
+  }
+</section>

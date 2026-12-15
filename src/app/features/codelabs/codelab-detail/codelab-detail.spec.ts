@@ -22,18 +22,23 @@ describe('CodelabDetail', () => {
 
   const backHref = () => el.querySelector('.codelab-detail__back a')?.getAttribute('href');
 
+  const editHref = () => el.querySelector('.codelab-detail__edit')?.getAttribute('href');
+
   /**
    * Once the codelab is shown, the discussion (CDD-2) asks for the classes it can show: on the coach
    * routes all classes that follow the codelab, through a course the classes of that course.
    */
   const flushCodelabClasses = () => http.expectOne(codelabClassGroupsUrl('cl1')).flush([]);
 
-  const render = async (inputs: {
-    codelabId: string;
-    submoduleId?: string;
-    courseId?: string;
-    moduleId?: string;
-  }) => {
+  const render = async (
+    inputs: {
+      codelabId: string;
+      submoduleId?: string;
+      courseId?: string;
+      moduleId?: string;
+    },
+    { coach = false } = {},
+  ) => {
     await TestBed.configureTestingModule({
       imports: [CodelabDetail],
       providers: [
@@ -41,7 +46,7 @@ describe('CodelabDetail', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         // The course route shows the discussion (CDD-2), which reads the role from AuthService.
-        { provide: AuthService, useValue: { isCoach: () => false } },
+        { provide: AuthService, useValue: { isCoach: () => coach } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -172,6 +177,26 @@ describe('CodelabDetail', () => {
       expect(el.querySelector('h1')?.textContent).toBe('Arrays');
       expect(backHref()).toBe('/courses/c1/codelabs');
       // The discussion shows the classes of this course.
+      http.expectOne(courseClassGroupsUrl('c1')).flush([]);
+    });
+  });
+
+  describe('edit button (COD-2)', () => {
+    it('given a coach, links to the edit page of the codelab', async () => {
+      await render({ codelabId: 'cl1' }, { coach: true });
+      http.expectOne(codelabUrl('cl1')).flush(arrays);
+      await fixture.whenStable();
+
+      expect(editHref()).toBe('/codelabs/cl1/edit');
+      flushCodelabClasses();
+    });
+
+    it('given a student, shows no edit button', async () => {
+      await render({ codelabId: 'cl1', courseId: 'c1' });
+      http.expectOne(courseCodelabUrl('c1', 'cl1')).flush(arrays);
+      await fixture.whenStable();
+
+      expect(editHref()).toBeUndefined();
       http.expectOne(courseClassGroupsUrl('c1')).flush([]);
     });
   });

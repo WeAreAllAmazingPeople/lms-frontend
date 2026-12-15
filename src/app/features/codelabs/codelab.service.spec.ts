@@ -92,4 +92,14 @@ describe('CodelabService', () => {
       req.flush([]);
     }
   });
+
+  it('updates a codelab with PUT /api/codelabs/{id}', () => {
+    const request = { name: 'Arrays', description: 'Practice arrays', url: null };
+    service.updateCodelab('cl1', request).subscribe();
+
+    const req = http.expectOne(codelabUrl('cl1'));
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(request);
+    req.flush(codelab);
+  });
 });

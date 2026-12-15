@@ -4,6 +4,6 @@ export interface Submodule {
 }
 
 export interface CreateSubmoduleRequest {
-  name: string,
+  name: string;
   moduleId?: string | null;
 }

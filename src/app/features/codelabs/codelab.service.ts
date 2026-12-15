@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Codelab, CreateCodelabRequest } from './codelab.model';
+import { Codelab, CreateCodelabRequest, UpdateCodelabRequest } from './codelab.model';
 import { submoduleUrl } from '../submodules/submodule.service';
 import { ClassGroup } from '../classes/classes.model';
 
@@ -82,5 +82,10 @@ export class CodelabService {
   /** Creates a codelab; with a `submoduleId` it is linked to that sub-module right away. Coaches only. */
   createCodelab(request: CreateCodelabRequest): Observable<Codelab> {
     return this.http.post<Codelab>(CODELABS_URL, request);
+  }
+
+  /** COD-2: saves the new name, description and url of a codelab. Coaches only. */
+  updateCodelab(codelabId: string, request: UpdateCodelabRequest): Observable<Codelab> {
+    return this.http.put<Codelab>(codelabUrl(codelabId), request);
   }
 }

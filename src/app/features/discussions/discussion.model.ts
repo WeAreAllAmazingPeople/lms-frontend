@@ -1,13 +1,5 @@
-
 export type Mood =
-  | 'HAPPY'
-  | 'NEUTRAL'
-  | 'CONFUSED'
-  | 'FRUSTRATED'
-  | 'STUCK'
-  | 'SURPRISED'
-  | 'SAD'
-  | 'CELEBRATING';
+  'HAPPY' | 'NEUTRAL' | 'CONFUSED' | 'FRUSTRATED' | 'STUCK' | 'SURPRISED' | 'SAD' | 'CELEBRATING';
 
 export interface Author {
   id: string;

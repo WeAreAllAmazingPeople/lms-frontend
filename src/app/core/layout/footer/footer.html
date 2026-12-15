@@ -2,7 +2,9 @@
   <div class="app-footer__left">
     <span>&copy; {{ year }} Switchfully</span>
     <span class="sep" aria-hidden="true">/</span>
-    <span class="font-monospace small">built_by: <span class="text-gradient fw-semibold">team_winx_club</span></span>
+    <span class="font-monospace small"
+      >built_by: <span class="text-gradient fw-semibold">team_winx_club</span></span
+    >
   </div>
 
   <nav class="app-footer__links" aria-label="Footer">
@@ -17,8 +19,9 @@
       class="status-dot"
       [class.status-up]="apiStatus() === 'UP'"
       [class.status-down]="apiStatus() === 'DOWN'"
-      aria-hidden="true">
-  </span>
+      aria-hidden="true"
+    >
+    </span>
     <span class="version">v{{ version }}</span>
   </div>
 </footer>

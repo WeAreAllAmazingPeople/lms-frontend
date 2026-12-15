@@ -1,10 +1,10 @@
-import {Component, inject, signal} from '@angular/core';
-import {HttpErrorResponse} from '@angular/common/http';
-import {NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
-import {ClassesService} from '../classes.service';
-import {ErrorMessage} from '../../../shared/components/error-message/error-message';
-import {ClassNameInput} from '../class-name-input/class-name-input';
+import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { ClassesService } from '../classes.service';
+import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { ClassNameInput } from '../class-name-input/class-name-input';
 import { CourseService } from '../../courses/course.service';
 import { loadSignal } from '../../../shared/data/load-state';
 
