@@ -1,0 +1,13 @@
+<div
+  class="progress-bar-lms"
+  [class.progress-bar-lms--complete]="complete()"
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="percent()"
+  [attr.aria-valuetext]="text()"
+  [attr.aria-label]="label()"
+>
+  <div class="progress-bar-lms__fill" [style.width.%]="percent()"></div>
+</div>
+<p class="progress-bar-lms__text">{{ text() }}</p>
