@@ -203,5 +203,13 @@ export const routes: Routes = [
       import('./features/classes/create-class/create-class').then((m) => m.CreateClass),
     canActivate: [roleGuard('COACH')],
   },
+  {
+    // CLA-3: one class with its coaches and students; only its members may open it
+    // (GET /api/class-groups/{id}). Keep this after 'classes/new': ':classId' also matches 'new'.
+    path: 'classes/:classId',
+    loadComponent: () =>
+      import('./features/classes/class-overview/class-overview').then((m) => m.ClassOverview),
+    canActivate: [authGuard],
+  },
   { path: 'forbidden', component: Forbidden },
 ];

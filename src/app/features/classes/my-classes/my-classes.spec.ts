@@ -89,4 +89,11 @@ describe('MyClasses', () => {
       'You are already enrolled in this class.',
     );
   });
+
+  it('links each of my classes to its overview', async () => {
+    await render([java], [java, dotnet]);
+
+    const link = el.querySelector('.my-classes__link');
+    expect(link?.getAttribute('href')).toBe('/classes/1');
+  });
 });

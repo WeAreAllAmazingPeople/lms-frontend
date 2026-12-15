@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ClassGroup, CreateClassRequest, Enrollment } from './classes.model';
+import {ClassGroup, ClassGroupOverview, CreateClassRequest, Enrollment} from './classes.model';
 
 export const CLASSES_URL = '/api/class-groups';
 export const MY_CLASSES_URL = '/api/class-groups/mine';
@@ -27,5 +27,10 @@ export class ClassesService {
   /** Enrolls the logged-in student in a class. */
   joinClass(classGroupId: string): Observable<Enrollment> {
     return this.http.post<Enrollment>(`${CLASSES_URL}/${classGroupId}/enrollments`, null);
+  }
+
+  /** One class with its coaches and students (CLA-3). Only members of the class may read it (403 otherwise). */
+  getClassOverview(classGroupId: string): Observable<ClassGroupOverview> {
+    return this.http.get<ClassGroupOverview>(`${CLASSES_URL}/${classGroupId}`);
   }
 }

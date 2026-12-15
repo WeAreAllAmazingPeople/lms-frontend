@@ -8,7 +8,9 @@
   } @else {
     <ul class="my-classes__list">
       @for (classGroup of myClasses().data; track classGroup.id) {
-        <li class="my-classes__item">{{ classGroup.name }}</li>
+        <li class="my-classes__item">
+          <a class="my-classes__link" [routerLink]="['/classes', classGroup.id]">{{ classGroup.name }}</a>
+        </li>
       } @empty {
         <li class="my-classes__empty">You're not in a class yet.</li>
       }
