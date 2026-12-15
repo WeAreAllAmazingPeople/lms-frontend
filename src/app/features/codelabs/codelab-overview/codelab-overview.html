@@ -1,0 +1,29 @@
+<section>
+  <a class="codelab-overview__back" [routerLink]="['/courses', courseId()]">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the course
+  </a>
+  <h1>{{ state().data?.course?.name ?? 'Course' }}</h1>
+  <h2 class="codelab-overview__title font-monospace">// codelabs</h2>
+
+  @if (state().loading) {
+    <p class="codelab-overview__status" role="status">Loading codelabs…</p>
+  } @else if (state().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (state().data; as data) {
+    <ul class="codelab-list">
+      @for (codelab of data.codelabs; track codelab.id) {
+        <li>
+          <a
+            class="codelab-list__item card-lms"
+            [routerLink]="['/courses', courseId(), 'codelabs', codelab.id]"
+          >
+            <i class="bi bi-code-square" aria-hidden="true"></i>
+            <span>{{ codelab.name }}</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="codelab-overview__status">This course has no codelabs yet.</li>
+      }
+    </ul>
+  }
+</section>

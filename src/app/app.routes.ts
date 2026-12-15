@@ -45,6 +45,14 @@ export const routes: Routes = [
     canActivate: [roleGuard('COACH')],
   },
   {
+    path: 'courses/:courseId/codelabs',
+    loadComponent: () =>
+      import('./features/codelabs/codelab-overview/codelab-overview').then(
+        (m) => m.CodelabOverview,
+      ),
+    canActivate: [authGuard],
+  },
+  {
     // COU-3: overview of all modules of a course. Keep this after static routes such as
     // 'courses/new': the router takes the first match, and ':courseId' also matches 'new'.
     path: 'courses/:courseId',

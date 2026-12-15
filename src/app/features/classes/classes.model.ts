@@ -1,5 +1,6 @@
 export interface CreateClassRequest {
   name: string;
+  courseId?: string | null;
 }
 
 export interface ClassGroup {

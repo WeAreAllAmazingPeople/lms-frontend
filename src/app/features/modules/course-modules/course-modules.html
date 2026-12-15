@@ -1,10 +1,17 @@
 <section class="course-modules">
   <header class="course-modules__header">
     <h1>{{ course()?.name ?? 'Course' }}</h1>
-    @if (auth.isCoach() && course()) {
-      <a class="btn btn-outline-secondary" [routerLink]="['/courses', courseId(), 'edit']">
-        <i class="bi bi-pencil" aria-hidden="true"></i> Edit name
-      </a>
+    @if (course()) {
+      <div class="course-modules__actions">
+        <a class="btn btn-primary" [routerLink]="['/courses', courseId(), 'codelabs']">
+          <i class="bi bi-code-square" aria-hidden="true"></i> Codelabs
+        </a>
+        @if (auth.isCoach()) {
+          <a class="btn btn-outline-secondary" [routerLink]="['/courses', courseId(), 'edit']">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit name
+          </a>
+        }
+      </div>
     }
   </header>
   <h2 class="course-modules__title font-monospace">// modules</h2>

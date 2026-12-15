@@ -1,10 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { ClassesService } from '../classes.service';
-import { ErrorMessage } from '../../../shared/components/error-message/error-message';
-import { ClassNameInput } from '../class-name-input/class-name-input';
+import {Component, inject, signal} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {Router, RouterLink} from '@angular/router';
+import {ClassesService} from '../classes.service';
+import {ErrorMessage} from '../../../shared/components/error-message/error-message';
+import {ClassNameInput} from '../class-name-input/class-name-input';
+import { CourseService } from '../../courses/course.service';
+import { loadSignal } from '../../../shared/data/load-state';
 
 /**
  * Same rule as the backend (`CreateClassGroupRequest`): <TOPIC>_YYYY_MM,
@@ -28,8 +30,10 @@ export class CreateClass {
   private readonly classesService = inject(ClassesService);
   private readonly router = inject(Router);
 
+  protected readonly courses = loadSignal(inject(CourseService).getCourses());
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.pattern(CLASS_NAME_PATTERN)]],
+    courseId: [''],
   });
   protected readonly saving = signal(false);
   protected readonly error = signal<HttpErrorResponse | null>(null);
@@ -39,9 +43,10 @@ export class CreateClass {
       this.form.markAllAsTouched();
       return;
     }
+    const { name, courseId } = this.form.getRawValue();
     this.saving.set(true);
     this.error.set(null);
-    this.classesService.createClass({ name: this.form.controls.name.value }).subscribe({
+    this.classesService.createClass({ name, courseId: courseId || null }).subscribe({
       next: () => this.router.navigateByUrl('/dashboard'),
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
