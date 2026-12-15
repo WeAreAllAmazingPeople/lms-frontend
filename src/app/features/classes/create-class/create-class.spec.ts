@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { CreateClass } from './create-class';
 import { ClassesService } from '../classes.service';
+import { CourseService } from '../../courses/course.service';
 
 describe('CreateClass', () => {
   let fixture: ComponentFixture<CreateClass>;
@@ -34,7 +35,14 @@ describe('CreateClass', () => {
     createClass = vi.fn().mockReturnValue(of({ id: '1', name: 'JAVA_2026_11' }));
     await TestBed.configureTestingModule({
       imports: [CreateClass],
-      providers: [provideRouter([]), { provide: ClassesService, useValue: { createClass } }],
+      providers: [
+        provideRouter([]),
+        { provide: ClassesService, useValue: { createClass } },
+        {
+          provide: CourseService,
+          useValue: { getCourses: () => of([{ id: 'c1', name: 'Java Backend' }]) },
+        },
+      ],
     }).compileComponents();
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
@@ -46,7 +54,7 @@ describe('CreateClass', () => {
   it('given a valid name, when submitted, then saves the class and goes back to the dashboard', async () => {
     await submitName('JAVA', '2026', '11');
 
-    expect(createClass).toHaveBeenCalledWith({ name: 'JAVA_2026_11' });
+    expect(createClass).toHaveBeenCalledWith({ name: 'JAVA_2026_11', courseId: null });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
   });
 
@@ -54,7 +62,7 @@ describe('CreateClass', () => {
     await submitName('java', '2026', '11');
 
     expect(box('.class-name-input__topic').value).toBe('JAVA');
-    expect(createClass).toHaveBeenCalledWith({ name: 'JAVA_2026_11' });
+    expect(createClass).toHaveBeenCalledWith({ name: 'JAVA_2026_11', courseId: null });
   });
 
   it('given an empty name, when submitted, then shows "required" and saves nothing', async () => {
@@ -139,5 +147,21 @@ describe('CreateClass', () => {
 
   it('has a cancel link back to the dashboard', () => {
     expect(el.querySelector('a.btn-outline-secondary')?.getAttribute('href')).toBe('/dashboard');
+  });
+
+  it('given a picked course, when submitted, then links the class to it', async () => {
+    const select = el.querySelector('#class-course') as HTMLSelectElement;
+    select.value = 'c1';
+    select.dispatchEvent(new Event('change'));
+    await submitName('JAVA', '2026', '11');
+
+    expect(createClass).toHaveBeenCalledWith({ name: 'JAVA_2026_11', courseId: 'c1' });
+  });
+
+  it('lists the courses, with "no course yet" first', () => {
+    const options = Array.from(el.querySelectorAll('#class-course option')).map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toEqual(['No course yet – link it later', 'Java Backend']);
   });
 });

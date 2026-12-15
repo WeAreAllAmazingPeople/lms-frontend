@@ -19,6 +19,20 @@
       </div>
     </div>
 
+    <div class="mb-4">
+      <label for="class-course" class="form-label"
+      >Course <span class="text-muted">(optional)</span></label
+      >
+      <select id="class-course" class="form-select" formControlName="courseId">
+        <option value="">No course yet – link it later</option>
+        @for (course of courses().data ?? []; track course.id) {
+          <option [value]="course.id">{{ course.name }}</option>
+        }
+      </select>
+      <div class="form-text">Students of this class will see this course and its codelabs.</div>
+      <app-error-message [httpError]="courses().error" />
+    </div>
+
     <app-error-message [httpError]="error()" />
 
     <div class="create-class__actions">
