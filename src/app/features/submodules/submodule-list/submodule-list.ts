@@ -25,7 +25,6 @@ export class SubmoduleList {
 
   protected readonly modules = loadSignal(inject(ModuleService).getModules());
 
-
   protected readonly state = toSignal(
     toObservable(this.moduleId).pipe(
       switchMap((moduleId) =>
@@ -39,12 +38,10 @@ export class SubmoduleList {
     { initialValue: LOADING },
   );
 
-
   protected readonly submodules = computed(() => {
     const search = this.search().trim().toLowerCase();
     return (this.state().data ?? []).filter((s) => s.name.toLowerCase().includes(search));
   });
-
 
   protected readonly filtered = computed(() => !!this.search().trim() || !!this.moduleId());
 }

@@ -41,7 +41,10 @@ describe('SubmoduleList', () => {
 
   it('links each sub-module to its own page', () => {
     const links = Array.from(el.querySelectorAll('.overview-page__item a'));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/sub-modules/s1', '/sub-modules/s2']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/sub-modules/s1',
+      '/sub-modules/s2',
+    ]);
   });
 
   it('filters on the name', async () => {

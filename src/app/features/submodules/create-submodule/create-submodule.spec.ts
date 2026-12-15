@@ -50,7 +50,9 @@ describe('CreateSubmodule', () => {
 
   beforeEach(async () => {
     // Fake services: no HTTP, and each test decides what the "backend" answers.
-    createSubmodule = vi.fn().mockReturnValue(of({ id: 's1', name: 'Object-Oriented Programming' }));
+    createSubmodule = vi
+      .fn()
+      .mockReturnValue(of({ id: 's1', name: 'Object-Oriented Programming' }));
     getModules = vi.fn().mockReturnValue(
       of([
         { id: 'm1', name: 'Java Fundamentals' },
@@ -97,7 +99,11 @@ describe('CreateSubmodule', () => {
 
     it('offers every module, and no module, in the dropdown', () => {
       const options = Array.from(moduleSelect().options).map((o) => o.textContent?.trim());
-      expect(options).toEqual(['No module yet – link it later', 'Java Fundamentals', 'Spring Boot']);
+      expect(options).toEqual([
+        'No module yet – link it later',
+        'Java Fundamentals',
+        'Spring Boot',
+      ]);
       expect(moduleSelect().value).toBe('');
     });
 

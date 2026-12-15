@@ -39,7 +39,6 @@ export class Dashboard {
     inject(Router).currentNavigation()?.extras.state?.['success'] ?? null,
   );
 
-
   // TODO: show the most recent courses once the backend returns a creation date;
   // for now the backend sorts them by name.
   protected readonly courses = loadSignal(
@@ -51,13 +50,13 @@ export class Dashboard {
   protected readonly modules = loadSignal(
     inject(ModuleService)
       .getModules()
-      .pipe(map((modules) => modules.map((m) => ({ ...m, link: ['/modules', m.id] }))))
+      .pipe(map((modules) => modules.map((m) => ({ ...m, link: ['/modules', m.id] })))),
   );
 
   protected readonly submodules = loadSignal(
     inject(SubmoduleService)
       .getSubmodules()
-      .pipe(map((submodules) => submodules.map((s) => ({...s, link: ['/sub-modules', s.id]}))))
+      .pipe(map((submodules) => submodules.map((s) => ({ ...s, link: ['/sub-modules', s.id] })))),
   );
 
   protected readonly codelabs = loadSignal(

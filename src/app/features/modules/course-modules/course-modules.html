@@ -27,7 +27,9 @@
           <li class="module-list__item card-lms">
             <i class="bi bi-collection" aria-hidden="true"></i>
             @if (auth.isCoach()) {
-              <a class="module-list__link" [routerLink]="['/modules', module.id]">{{ module.name }}</a>
+              <a class="module-list__link" [routerLink]="['/modules', module.id]">{{
+                module.name
+              }}</a>
             } @else {
               <span>{{ module.name }}</span>
             }
@@ -48,7 +50,9 @@
       <p class="course-modules__status">This course has no modules yet.</p>
     }
 
-    <h2 class="course-modules__title course-modules__title--spaced font-monospace">// sub-modules</h2>
+    <h2 class="course-modules__title course-modules__title--spaced font-monospace">
+      // sub-modules
+    </h2>
     @if (submodules().length) {
       <ul class="module-list">
         @for (submodule of submodules(); track submodule.id) {

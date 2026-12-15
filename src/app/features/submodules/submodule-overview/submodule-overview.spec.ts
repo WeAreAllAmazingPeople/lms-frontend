@@ -4,10 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { SubmoduleOverview } from './submodule-overview';
 import { courseSubmoduleUrl, submoduleUrl } from '../submodule.service';
-import {
-  courseSubmoduleCodelabsUrl,
-  submoduleCodelabsUrl,
-} from '../../codelabs/codelab.service';
+import { courseSubmoduleCodelabsUrl, submoduleCodelabsUrl } from '../../codelabs/codelab.service';
 import { Codelab } from '../../codelabs/codelab.model';
 
 describe('SubmoduleOverview', () => {

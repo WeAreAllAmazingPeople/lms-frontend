@@ -40,7 +40,11 @@ export class DiscussionService {
    *   <- de backend geeft de aangemaakte post terug (met id, auteur, datum en een lege replies-lijst)
    * Hint: `this.http.post<Type>(url, body)`. Angular zet het object zelf om naar JSON.
    */
-  createPost(classGroupId: string, codelabId: string, request: PostContentRequest): Observable<Post> {
+  createPost(
+    classGroupId: string,
+    codelabId: string,
+    request: PostContentRequest,
+  ): Observable<Post> {
     return this.http.post<Post>(postsUrl(classGroupId, codelabId), request);
   }
 

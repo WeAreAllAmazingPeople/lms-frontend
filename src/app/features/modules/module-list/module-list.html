@@ -39,7 +39,9 @@
         <li>
           <div class="overview-page__item card-lms">
             <i class="bi bi-collection" aria-hidden="true"></i>
-            <a class="overview-page__link" [routerLink]="['/modules', module.id]">{{ module.name }}</a>
+            <a class="overview-page__link" [routerLink]="['/modules', module.id]">{{
+              module.name
+            }}</a>
             <a
               class="btn btn-sm btn-outline-secondary ms-auto"
               [routerLink]="['/modules', module.id, 'edit']"

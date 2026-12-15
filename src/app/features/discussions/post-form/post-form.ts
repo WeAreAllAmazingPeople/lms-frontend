@@ -1,6 +1,11 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { Mood, POST_CONTENT_MAX_LENGTH, PostContentRequest } from '../discussion.model';
@@ -71,7 +76,9 @@ export class PostForm<T> {
    * De huidige tekst als signal. `valueChanges` is een Observable die een nieuwe waarde geeft
    * bij elke toetsaanslag; `toSignal` maakt er een signal van zodat we er `computed` op kunnen doen.
    */
-  private readonly content = toSignal(this.form.controls.content.valueChanges, { initialValue: '' });
+  private readonly content = toSignal(this.form.controls.content.valueChanges, {
+    initialValue: '',
+  });
 
   /**
    * TODO CDD-2: het aantal getypte tekens, voor de teller "123/1000 characters".

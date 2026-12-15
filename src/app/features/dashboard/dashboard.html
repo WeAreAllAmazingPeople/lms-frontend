@@ -1,17 +1,17 @@
 <section class="dashboard">
   <h1>Dashboard</h1>
   <div class="dashboard__top">
-  @if (successMessage(); as message) {
+    @if (successMessage(); as message) {
       <div class="alert alert-success alert-dismissible dashboard__success" role="status">
-      <i class="bi bi-check-circle" aria-hidden="true"></i> {{ message }}
-      <button
-        type="button"
-        class="btn-close"
-        aria-label="Close"
-        (click)="successMessage.set(null)"
-      ></button>
-    </div>
-  }
+        <i class="bi bi-check-circle" aria-hidden="true"></i> {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          (click)="successMessage.set(null)"
+        ></button>
+      </div>
+    }
 
     <nav class="dashboard__actions" aria-label="Create">
       @for (action of createActions; track action.label) {
@@ -20,7 +20,12 @@
             <i class="bi {{ action.icon }}" aria-hidden="true"></i> {{ action.label }}
           </a>
         } @else {
-          <button type="button" class="btn btn-outline-secondary" disabled title="Not available yet">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            disabled
+            title="Not available yet"
+          >
             <i class="bi {{ action.icon }}" aria-hidden="true"></i> {{ action.label }}
           </button>
         }

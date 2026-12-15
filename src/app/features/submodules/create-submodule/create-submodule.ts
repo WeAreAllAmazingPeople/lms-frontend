@@ -1,22 +1,22 @@
-import {Component, computed, inject, input, OnInit, signal} from '@angular/core';
-import {SubmoduleService} from '../submodule.service';
-import {Router, RouterLink} from '@angular/router';
-import {FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {notBlank, showFieldErrors} from '../../../shared/forms/form-errors';
-import {HttpErrorResponse} from '@angular/common/http';
-import {ErrorMessage} from '../../../shared/components/error-message/error-message';
-import {loadSignal} from '../../../shared/data/load-state';
-import {ModuleService} from '../../modules/module.service';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { SubmoduleService } from '../submodule.service';
+import { Router, RouterLink } from '@angular/router';
+import {
+  FormsModule,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { notBlank, showFieldErrors } from '../../../shared/forms/form-errors';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { loadSignal } from '../../../shared/data/load-state';
+import { ModuleService } from '../../modules/module.service';
 
 export const SUBMODULE_NAME_MAX_LENGTH = 255;
 
 @Component({
-  imports: [
-    ErrorMessage,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterLink
-  ],
+  imports: [ErrorMessage, FormsModule, ReactiveFormsModule, RouterLink],
   selector: 'app-create-submodule',
   styleUrl: '../../courses/create-course/create-course.scss',
   templateUrl: './create-submodule.html',
@@ -54,14 +54,16 @@ export class CreateSubmodule implements OnInit {
     const { name, moduleId } = this.form.getRawValue();
     this.saving.set(true);
     this.error.set(null);
-    this.submoduleService.createSubmodule({ name: name.trim(), moduleId: moduleId || null }).subscribe({
-      next: () => this.router.navigate(this.backLink()),
-      error: (error: HttpErrorResponse) => {
-        this.saving.set(false);
-        if (!showFieldErrors(error, this.form.controls)) {
-          this.error.set(error);
-        }
-      },
-    });
+    this.submoduleService
+      .createSubmodule({ name: name.trim(), moduleId: moduleId || null })
+      .subscribe({
+        next: () => this.router.navigate(this.backLink()),
+        error: (error: HttpErrorResponse) => {
+          this.saving.set(false);
+          if (!showFieldErrors(error, this.form.controls)) {
+            this.error.set(error);
+          }
+        },
+      });
   }
 }
