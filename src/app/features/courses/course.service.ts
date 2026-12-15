@@ -31,14 +31,7 @@ export class CourseService {
     return this.http.put<Course>(`${COURSES_URL}/${encodeURIComponent(id)}`, request);
   }
 
-  /**
-   * TODO CDD-2: de klassen die deze cursus volgen (backend: CourseClassGroupController).
-   *   -> GET naar courseClassGroupsUrl(courseId)
-   * De backend filtert zelf: een coach krijgt alle klassen, een student enkel zijn eigen klas(sen).
-   * De discussie gebruikt dit om te weten in welke klas je post.
-   * Hint: zelfde patroon als `getCourses()` hierboven, maar met `ClassGroup[]` als type.
-   */
   getClassesForCourse(courseId: string): Observable<ClassGroup[]> {
-    throw new Error('TODO CDD-2: getClassesForCourse');
+    return this.http.get<ClassGroup[]>(courseClassGroupsUrl(courseId));
   }
 }

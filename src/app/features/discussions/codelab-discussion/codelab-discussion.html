@@ -7,7 +7,9 @@
     <app-error-message [httpError]="error" />
   } @else if (!classes().data?.length) {
     <p class="discussion__status">
-      @if (auth.isCoach()) {
+      @if (!courseId()) {
+        No class follows a course with this codelab yet, so there is no discussion.
+      } @else if (auth.isCoach()) {
         No class follows this course yet, so there is no discussion.
       } @else {
         You can join the discussion once you are in a class that follows this course.

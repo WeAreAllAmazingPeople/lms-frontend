@@ -36,93 +36,55 @@ import { notBlank, showFieldErrors } from '../../../shared/forms/form-errors';
   styleUrl: './post-form.scss',
 })
 export class PostForm<T> {
-  // ---------------------------------------------------------------- inputs (van de parent naar hier)
-
-  /** Maakt de HTML-id's uniek: er kunnen meerdere formulieren tegelijk op de pagina staan. */
   readonly idPrefix = input.required<string>();
-  /** Tekst boven het tekstvak; `input('Your post')` = optioneel, met 'Your post' als standaard. */
   readonly label = input('Your post');
   readonly submitLabel = input('Post');
-  /** Toont een "Cancel"-knop (enkel bij een reply). */
   readonly cancellable = input(false);
-  /** De functie die het verzoek naar de backend stuurt (zie uitleg bovenaan). */
   readonly send = input.required<(request: PostContentRequest) => Observable<T>>();
 
-  // ---------------------------------------------------------------- outputs (van hier naar de parent)
-
-  /** Afvuren met `this.sent.emit(opgeslagenObject)` zodra de backend "OK" zei. */
   readonly sent = output<T>();
-  /** Afvuren met `this.cancelled.emit()` als op Cancel geklikt wordt (gebeurt al in de HTML). */
   readonly cancelled = output<void>();
-
-  // ---------------------------------------------------------------- state van het formulier
 
   protected readonly moods = MOODS;
   protected readonly maxLength = POST_CONTENT_MAX_LENGTH;
 
-  /**
-   * Het formulier zelf (Angular "reactive forms"). Twee velden:
-   *  - content: tekst, standaard '', niet leeg (`notBlank`) en max 1000 tekens.
-   *    Zelfde regels als `@NotBlank @Size(max = 1000)` in de backend.
-   *  - mood:    een Mood of null, standaard null (= geen mood gekozen).
-   * De HTML koppelt hieraan met `formControlName="content"` en `formControlName="mood"`.
-   */
   protected readonly form = inject(NonNullableFormBuilder).group({
     content: ['', [notBlank, Validators.maxLength(POST_CONTENT_MAX_LENGTH)]],
     mood: new FormControl<Mood | null>(null),
   });
 
-  /**
-   * De huidige tekst als signal. `valueChanges` is een Observable die een nieuwe waarde geeft
-   * bij elke toetsaanslag; `toSignal` maakt er een signal van zodat we er `computed` op kunnen doen.
-   */
   private readonly content = toSignal(this.form.controls.content.valueChanges, {
     initialValue: '',
   });
 
-  /**
-   * TODO CDD-2: het aantal getypte tekens, voor de teller "123/1000 characters".
-   * Hint: `this.content()` geeft de tekst; een string heeft `.length` (zonder haakjes).
-   */
-  protected readonly length = computed(() => 0); // <- `0` vervangen
+  protected readonly length = computed(() => this.content().length); // <- `0` vervangen
 
-  /** true terwijl we op de backend wachten: de HTML zet dan de knop uit (geen dubbele posts). */
   protected readonly saving = signal(false);
-  /** De fout van de backend, als die er is; de HTML toont die met <app-error-message>. */
   protected readonly error = signal<HttpErrorResponse | null>(null);
 
-  /**
-   * Wordt opgeroepen als op de submit-knop geklikt wordt (`(ngSubmit)="submit()"` in de HTML).
-   *
-   * TODO CDD-2: schrijf de stappen hieronder uit.
-   *
-   *  1. Is het formulier ongeldig (`this.form.invalid`)?
-   *     -> `this.form.markAllAsTouched()` (dan worden de foutmeldingen zichtbaar) en `return`.
-   *
-   *  2. Haal de waarden uit het formulier:
-   *       const { content, mood } = this.form.getRawValue();
-   *     (Dit heet "destructuring": het maakt twee variabelen `content` en `mood` uit het object.)
-   *
-   *  3. Zet de state op "bezig": `this.saving.set(true)` en `this.error.set(null)`.
-   *     (Een signal zet je met `.set(waarde)` en lees je met `()`.)
-   *
-   *  4. Roep de meegegeven functie op en abonneer je op het resultaat:
-   *       this.send()({ content: content.trim(), mood }).subscribe({
-   *         next: (saved) => { ... },                        // backend zei OK
-   *         error: (error: HttpErrorResponse) => { ... },    // backend gaf een fout
-   *       });
-   *     Let op de dubbele haakjes: `this.send()` leest het signal (= de functie), en de tweede
-   *     `(...)` roept die functie op met de request. Pas door `.subscribe` vertrekt de HTTP-call!
-   *
-   *  5. In `next`:  saving terug op false, `this.form.reset()` (formulier leegmaken),
-   *                 en `this.sent.emit(saved)` zodat de parent de nieuwe post/reply kan tonen.
-   *
-   *  6. In `error`: saving terug op false. Daarna:
-   *       if (!showFieldErrors(error, this.form.controls)) { this.error.set(error); }
-   *     `showFieldErrors` zet validatiefouten (400) van de backend onder het juiste veld; lukt dat
-   *     niet (bv. 403), dan tonen we de fout als geheel.
-   */
   submit(): void {
-    // jouw code hier
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const { content, mood } = this.form.getRawValue();
+
+    this.saving.set(true);
+    this.error.set(null);
+
+    this.send()({ content: content.trim(), mood }).subscribe({
+      next: (saved) => {
+        this.saving.set(false);
+        this.form.reset();
+        this.sent.emit(saved);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        if (!showFieldErrors(error, this.form.controls)) {
+          this.error.set(error);
+        }
+      },
+    });
   }
 }

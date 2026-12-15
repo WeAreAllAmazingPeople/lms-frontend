@@ -63,10 +63,6 @@ h1 {
     color: var(--lms-text-muted);
   }
 
-  &__unavailable .bi {
-    margin-right: 0.25rem;
-  }
-
   // COD-2: push the edit button to the right of the title.
   &__edit {
     margin-left: auto;

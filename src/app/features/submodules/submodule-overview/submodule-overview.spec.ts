@@ -25,7 +25,7 @@ describe('SubmoduleOverview', () => {
     ]);
 
   /** Without `courseId` the coach route is simulated, with it the course route. */
-  const render = async (inputs: { submoduleId: string; courseId?: string }) => {
+  const render = async (inputs: { submoduleId: string; courseId?: string; moduleId?: string }) => {
     await TestBed.configureTestingModule({
       imports: [SubmoduleOverview],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -35,6 +35,9 @@ describe('SubmoduleOverview', () => {
     fixture.componentRef.setInput('submoduleId', inputs.submoduleId);
     if (inputs.courseId) {
       fixture.componentRef.setInput('courseId', inputs.courseId);
+    }
+    if (inputs.moduleId) {
+      fixture.componentRef.setInput('moduleId', inputs.moduleId);
     }
     el = fixture.nativeElement;
     fixture.detectChanges(); // runs ngOnInit
@@ -114,8 +117,8 @@ describe('SubmoduleOverview', () => {
     });
   });
 
-  describe('course route (/courses/:courseId/sub-modules/:submoduleId)', () => {
-    beforeEach(() => render({ submoduleId: 's1', courseId: 'c1' }));
+  describe('course route (/courses/:courseId/modules/:moduleId/sub-modules/:submoduleId)', () => {
+    beforeEach(() => render({ submoduleId: 's1', courseId: 'c1', moduleId: 'm1' }));
 
     it('loads the sub-module with GET /api/courses/{courseId}/submodules/{id}', async () => {
       const req = http.expectOne(courseSubmoduleUrl('c1', 's1'));
@@ -135,18 +138,18 @@ describe('SubmoduleOverview', () => {
       await fixture.whenStable();
 
       expect(codelabLinks()).toEqual([
-        ['Classes', '/courses/c1/sub-modules/s1/codelabs/cl1'],
-        ['Interfaces', '/courses/c1/sub-modules/s1/codelabs/cl2'],
+        ['Classes', '/courses/c1/modules/m1/sub-modules/s1/codelabs/cl1'],
+        ['Interfaces', '/courses/c1/modules/m1/sub-modules/s1/codelabs/cl2'],
       ]);
     });
 
-    it('links back to the course', async () => {
+    it('links back to the module within the course', async () => {
       http.expectOne(courseSubmoduleUrl('c1', 's1')).flush(oop);
       http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1')).flush([]);
       await fixture.whenStable();
 
       const back = el.querySelector('.submodule-overview__back a');
-      expect(back?.getAttribute('href')).toBe('/courses/c1');
+      expect(back?.getAttribute('href')).toBe('/courses/c1/modules/m1');
     });
 
     it('shows the backend error when the student may not see the course', async () => {

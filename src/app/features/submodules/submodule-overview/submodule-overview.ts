@@ -14,9 +14,10 @@ import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state
  *  - coach, from the dashboard / sub-module list / module page:  /sub-modules/:submoduleId
  *      -> GET /api/submodules/{id}                 (SubmoduleController, coaches only)
  *      -> GET /api/submodules/{id}/codelabs        (SubmoduleCodelabController, coaches only)
- *  - student (or coach), from a course page:      /courses/:courseId/sub-modules/:submoduleId
- *      -> GET /api/courses/{courseId}/submodules/{id}            (CourseSubmoduleController)
- *      -> GET /api/courses/{courseId}/submodules/{id}/codelabs
+ *  - student (or coach), from a module of a course:
+ *      /courses/:courseId/modules/:moduleId/sub-modules/:submoduleId
+ *      -> GET /api/courses/{courseId}/submodules/{id}                   (CourseSubmoduleController)
+ *      -> GET /api/courses/{courseId}/codelabs?submoduleId={id}         (CourseCodelabController)
  */
 @Component({
   selector: 'app-submodule-overview',
@@ -32,6 +33,15 @@ export class SubmoduleOverview implements OnInit {
   readonly submoduleId = input.required<string>();
   /** Filled from `:courseId`, only on the course route; empty when a coach comes from the dashboard. */
   readonly courseId = input<string>();
+  /** Filled from `:moduleId`, only on the course route; used for the links back and to the codelabs. */
+  readonly moduleId = input<string>();
+
+  /** On the course route, the page of the module (within the course) this sub-module was opened from. */
+  protected readonly courseModuleLink = computed(() => {
+    const courseId = this.courseId();
+    const moduleId = this.moduleId();
+    return courseId && moduleId ? ['/courses', courseId, 'modules', moduleId] : null;
+  });
 
   protected readonly submodule = signal<Submodule | null>(null);
   protected readonly loading = signal(true);
@@ -41,9 +51,8 @@ export class SubmoduleOverview implements OnInit {
 
   /** The detail page of a codelab stays under the same route, so it can link back here. */
   protected readonly codelabLink = computed(() => {
-    const courseId = this.courseId();
     const base = ['sub-modules', this.submoduleId(), 'codelabs'];
-    const prefix = courseId ? ['/courses', courseId] : ['/'];
+    const prefix = this.courseModuleLink() ?? ['/'];
     return (codelabId: string) => [...prefix, ...base, codelabId];
   });
 

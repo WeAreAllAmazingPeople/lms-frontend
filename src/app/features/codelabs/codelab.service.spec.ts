@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import {
   CodelabService,
   CODELABS_URL,
+  codelabClassGroupsUrl,
   codelabUrl,
   courseCodelabUrl,
   courseSubmoduleCodelabsUrl,
@@ -29,6 +30,7 @@ describe('CodelabService', () => {
 
   it('builds the codelab URLs', () => {
     expect(codelabUrl('cl1')).toBe('/api/codelabs/cl1');
+    expect(codelabClassGroupsUrl('cl1')).toBe('/api/codelabs/cl1/class-groups');
     expect(submoduleCodelabsUrl('s1')).toBe('/api/submodules/s1/codelabs');
     expect(courseSubmoduleCodelabsUrl('c1', 's1')).toBe('/api/courses/c1/codelabs?submoduleId=s1');
     expect(courseCodelabUrl('c1', 'cl1')).toBe('/api/courses/c1/codelabs/cl1');
@@ -42,6 +44,17 @@ describe('CodelabService', () => {
     expect(req.request.method).toBe('GET');
     req.flush([codelab]);
     expect(result).toEqual([codelab]);
+  });
+
+  it('gets the classes that follow a codelab with GET /api/codelabs/{id}/class-groups', () => {
+    let result: unknown;
+
+    service.getClassesForCodelab('cl1').subscribe((r) => (result = r));
+    const req = http.expectOne('/api/codelabs/cl1/class-groups');
+    req.flush([{ id: 'k1', name: 'JAVA_2026_11' }]);
+
+    expect(req.request.method).toBe('GET');
+    expect(result).toEqual([{ id: 'k1', name: 'JAVA_2026_11' }]);
   });
 
   it('gets the codelabs of a course with GET /api/courses/{courseId}/codelabs', () => {
