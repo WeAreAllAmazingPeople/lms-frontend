@@ -8,7 +8,20 @@
   } @else {
     <ul class="my-classes__list">
       @for (classGroup of myClasses().data; track classGroup.id) {
-        <li class="my-classes__item">{{ classGroup.name }}</li>
+        <li class="my-classes__item">
+          <span class="my-classes__name">{{ classGroup.name }}</span>
+          @if (classGroup.courseId; as courseId) {
+            @if (progressByCourse().get(courseId); as count) {
+              <app-progress-bar
+                [done]="count.done"
+                [total]="count.total"
+                [label]="'Progress of ' + classGroup.name"
+              />
+            }
+          } @else {
+            <span class="my-classes__no-course">No course linked yet</span>
+          }
+        </li>
       } @empty {
         <li class="my-classes__empty">You're not in a class yet.</li>
       }
