@@ -1,0 +1,19 @@
+<header class="post-entry__meta">
+  <span class="post-entry__author">{{ entry().author.displayName }}</span>
+  @if (isCoach()) {
+    <span class="badge post-entry__coach">coach</span>
+  }
+  @if (mood(); as mood) {
+    <span
+      class="post-entry__mood"
+      role="img"
+      [attr.aria-label]="'Mood: ' + mood.label"
+      [title]="mood.label"
+      >{{ mood.emoji }}</span
+    >
+  }
+  <time class="post-entry__time" [attr.datetime]="entry().createdAt">
+    {{ entry().createdAt | date: 'd MMM y, HH:mm' }}
+  </time>
+</header>
+<p class="post-entry__content">{{ entry().content }}</p>

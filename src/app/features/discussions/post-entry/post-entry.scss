@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.post-entry {
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  &__author {
+    font-weight: 700;
+    color: var(--lms-text);
+  }
+
+  &__coach {
+    background: var(--lms-accent-soft);
+    color: var(--lms-pink);
+    font-family: var(--lms-font-mono);
+    font-weight: 600;
+  }
+
+  &__mood {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  &__time {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--lms-text-muted);
+  }
+
+  &__content {
+    margin: 0;
+    white-space: pre-line; // keep the line breaks the author typed
+    overflow-wrap: anywhere; // long links or code must not break the layout
+  }
+}

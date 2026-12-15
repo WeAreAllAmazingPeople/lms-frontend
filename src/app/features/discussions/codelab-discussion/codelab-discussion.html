@@ -1,0 +1,101 @@
+<section class="discussion" aria-labelledby="discussion-title">
+  <h2 id="discussion-title" class="discussion__title font-monospace">// discussion</h2>
+
+  @if (classes().loading) {
+    <p class="discussion__status" role="status">Loading classes…</p>
+  } @else if (classes().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (!classes().data?.length) {
+    <p class="discussion__status">
+      @if (auth.isCoach()) {
+        No class follows this course yet, so there is no discussion.
+      } @else {
+        You can join the discussion once you are in a class that follows this course.
+      }
+    </p>
+  } @else {
+    <div class="discussion__class">
+      @if (classes().data!.length > 1) {
+        <label for="discussion-class" class="form-label">Class</label>
+        <select
+          #classSelect
+          id="discussion-class"
+          class="form-select"
+          (change)="selectClass(classSelect.value)"
+        >
+          @for (classGroup of classes().data; track classGroup.id) {
+            <option [value]="classGroup.id" [selected]="classGroup.id === selectedClassId()">
+              {{ classGroup.name }}
+            </option>
+          }
+        </select>
+      } @else {
+        <p class="discussion__status">
+          Discussion of class <strong>{{ selectedClass()?.name }}</strong>
+        </p>
+      }
+      <small class="discussion__hint">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+        Visible to the students of this class and to all coaches.
+      </small>
+    </div>
+
+    @if (posts().loading) {
+      <p class="discussion__status" role="status">Loading posts…</p>
+    } @else if (posts().error; as error) {
+      <app-error-message [httpError]="error" />
+    } @else {
+      <ol class="thread-list">
+        @for (post of posts().data; track post.id) {
+          <li class="thread card-lms">
+            <app-post-entry [entry]="post" />
+
+            @if (post.replies.length) {
+              <ol class="reply-list" [attr.aria-label]="'Replies to ' + post.author.displayName">
+                @for (reply of post.replies; track reply.id) {
+                  <li class="reply-list__item">
+                    <app-post-entry [entry]="reply" />
+                  </li>
+                }
+              </ol>
+            }
+
+            @if (replyingTo() === post.id) {
+              <app-post-form
+                class="thread__reply-form"
+                [idPrefix]="'reply-' + post.id"
+                label="Your reply"
+                submitLabel="Reply"
+                [cancellable]="true"
+                [send]="sendReply"
+                (sent)="addReply(post.id, $event)"
+                (cancelled)="replyingTo.set(null)"
+              />
+            } @else {
+              <button
+                type="button"
+                class="btn btn-sm btn-link thread__reply"
+                [attr.aria-label]="'Reply to the post of ' + post.author.displayName"
+                (click)="replyingTo.set(post.id)"
+              >
+                <i class="bi bi-reply" aria-hidden="true"></i> Reply
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="discussion__status">No posts yet. Start the discussion!</li>
+        }
+      </ol>
+
+      <div class="discussion__new card-lms">
+        <app-post-form
+          idPrefix="new-post"
+          label="New post"
+          submitLabel="Post"
+          [send]="sendPost"
+          (sent)="addPost($event)"
+        />
+      </div>
+    }
+  }
+</section>
