@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -8,14 +8,19 @@ import { CourseService } from '../../courses/course.service';
 import { Course } from '../../courses/course.model';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
+import { ProgressService } from '../../progress/progress.service';
+import { CourseProgress, moduleProgressOf } from '../../progress/progress.model';
 
 /**
  * COU-3: overview of all modules of one course. Students and coaches open a module within the
  * course from here: course -> module -> sub-module -> codelab.
+ *
+ * PRO-3: a student sees under every module how much of it they have done.
  */
 @Component({
   selector: 'app-course-modules',
-  imports: [RouterLink, ErrorMessage],
+  imports: [RouterLink, ErrorMessage, ProgressBar],
   templateUrl: './course-modules.html',
   styleUrl: './course-modules.scss',
 })
@@ -23,6 +28,7 @@ export class CourseModules implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly courseService = inject(CourseService);
   private readonly moduleService = inject(ModuleService);
+  private readonly progressService = inject(ProgressService);
 
   /** Filled from the route parameter `:courseId` (see `withComponentInputBinding` in app.config.ts). */
   readonly courseId = input.required<string>();
@@ -31,6 +37,16 @@ export class CourseModules implements OnInit {
   protected readonly modules = signal<Module[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<HttpErrorResponse | null>(null);
+
+  /** The student's progress on the course; null for coaches and while loading. */
+  protected readonly progress = signal<CourseProgress | null>(null);
+  protected readonly progressError = signal<HttpErrorResponse | null>(null);
+
+  /** How much of a module of this course the student has done. */
+  protected readonly progressOf = computed(() => {
+    const progress = this.progress();
+    return (moduleId: string) => (progress ? moduleProgressOf(progress, moduleId) : null);
+  });
 
   ngOnInit(): void {
     // All requests run at the same time; the page shows once all have answered.
@@ -47,6 +63,17 @@ export class CourseModules implements OnInit {
         this.error.set(error);
         this.loading.set(false);
       },
+    });
+    this.loadProgress();
+  }
+
+  /** Only students have progress. */
+  private loadProgress(): void {
+    if (!this.auth.isStudent()) return;
+
+    this.progressService.getMyCourseProgress(this.courseId()).subscribe({
+      next: (progress) => this.progress.set(progress),
+      error: (error: HttpErrorResponse) => this.progressError.set(error),
     });
   }
 }

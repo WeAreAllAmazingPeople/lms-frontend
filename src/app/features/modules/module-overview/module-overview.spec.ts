@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
+import { myCourseProgressUrl } from '../../progress/progress.service';
 import { ModuleOverview } from './module-overview';
 import { courseModuleUrl, moduleUrl } from '../module.service';
 import { courseModuleSubmodulesUrl, submodulesUrl } from '../../submodules/submodule.service';
@@ -19,10 +21,16 @@ describe('ModuleOverview', () => {
   const backHref = () => el.querySelector('.course-modules__back a')?.getAttribute('href');
 
   /** Without `courseId` the coach's library route is simulated, with it the course route. */
-  const render = async (courseId?: string) => {
+  const render = async (courseId?: string, { student = false } = {}) => {
     await TestBed.configureTestingModule({
       imports: [ModuleOverview],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        // Only a student loads their progress (PRO-2); the other tests run as a coach.
+        { provide: AuthService, useValue: { isStudent: () => student } },
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ModuleOverview);
@@ -144,6 +152,59 @@ describe('ModuleOverview', () => {
 
       expect(backHref()).toBe('/courses/c1');
       expect(el.querySelector('a.btn-primary')).toBeNull();
+    });
+  });
+
+  describe('progress (PRO-2)', () => {
+    const bars = () =>
+      Array.from(el.querySelectorAll('[role="progressbar"]')).map((bar) => [
+        bar.getAttribute('aria-label'),
+        bar.getAttribute('aria-valuetext'),
+      ]);
+    const flushPage = () => {
+      http
+        .expectOne(courseModuleUrl('c1', moduleId))
+        .flush({ id: moduleId, name: 'Java Fundamentals' });
+      http.expectOne(courseModuleSubmodulesUrl('c1', moduleId)).flush([
+        { id: 's1', name: 'Collections' },
+        { id: 's2', name: 'Streams' },
+      ]);
+    };
+
+    it('shows a student a progress bar under every sub-module', async () => {
+      await render('c1', { student: true });
+      flushPage();
+      const req = http.expectOne(myCourseProgressUrl('c1'));
+      expect(req.request.method).toBe('GET');
+      req.flush({
+        done: 2,
+        total: 3,
+        modules: [
+          {
+            moduleId,
+            done: 2,
+            total: 3,
+            submodules: [
+              { submoduleId: 's1', done: 2, total: 2, codelabs: [] },
+              { submoduleId: 's2', done: 0, total: 1, codelabs: [] },
+            ],
+          },
+        ],
+      });
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([
+        ['Progress of Collections', '100% completed'],
+        ['Progress of Streams', '0% completed'],
+      ]);
+    });
+
+    it('given a coach, loads no progress and shows no bars', async () => {
+      await render('c1');
+      flushPage();
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([]);
     });
   });
 });

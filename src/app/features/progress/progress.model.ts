@@ -73,3 +73,20 @@ export const statusOf = (progress: CourseProgress, codelabId: string): ProgressS
     .flatMap((module) => module.submodules)
     .flatMap((submodule) => submodule.codelabs)
     .find((codelab) => codelab.codelabId === codelabId)?.status ?? 'NOT_STARTED';
+
+/** The count of a level that is not in the progress (yet): nothing to complete. */
+export const NO_PROGRESS: ProgressCount = { done: 0, total: 0 };
+
+/** The count of one module of the course. */
+export const moduleProgressOf = (progress: CourseProgress, moduleId: string): ProgressCount =>
+  progress.modules.find((module) => module.moduleId === moduleId) ?? NO_PROGRESS;
+
+/** The count of one submodule of a module of the course. */
+export const submoduleProgressOf = (
+  progress: CourseProgress,
+  moduleId: string,
+  submoduleId: string,
+): ProgressCount =>
+  progress.modules
+    .find((module) => module.moduleId === moduleId)
+    ?.submodules.find((submodule) => submodule.submoduleId === submoduleId) ?? NO_PROGRESS;

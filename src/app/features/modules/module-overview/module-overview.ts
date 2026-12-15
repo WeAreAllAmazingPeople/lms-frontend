@@ -7,6 +7,10 @@ import { Module } from '../module.model';
 import { SubmoduleService } from '../../submodules/submodule.service';
 import { Submodule } from '../../submodules/submodule.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ProgressService } from '../../progress/progress.service';
+import { CourseProgress, submoduleProgressOf } from '../../progress/progress.model';
 
 /**
  * One module with its sub-modules. Reached in two ways:
@@ -18,16 +22,20 @@ import { ErrorMessage } from '../../../shared/components/error-message/error-mes
  *      -> GET /api/courses/{courseId}/submodules?moduleId={id}   (CourseSubmoduleController)
  *    From there the sub-modules and codelabs open within the course too, so the discussion of a
  *    codelab knows the course and with it the class(es) of the user (CDD-2).
+ *
+ * PRO-2: on the course route a student sees under every sub-module how much of it they have done.
  */
 @Component({
   selector: 'app-module-overview',
-  imports: [ErrorMessage, RouterLink],
+  imports: [ErrorMessage, RouterLink, ProgressBar],
   templateUrl: './module-overview.html',
   styleUrl: '../course-modules/course-modules.scss',
 })
 export class ModuleOverview implements OnInit {
   private readonly moduleService = inject(ModuleService);
   private readonly submoduleService = inject(SubmoduleService);
+  private readonly progressService = inject(ProgressService);
+  private readonly auth = inject(AuthService);
 
   /** Filled from the route parameter `:moduleId`. */
   readonly moduleId = input.required<string>();
@@ -38,6 +46,17 @@ export class ModuleOverview implements OnInit {
   protected readonly submodules = signal<Submodule[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<HttpErrorResponse | null>(null);
+
+  /** The student's progress on the course; null for coaches, outside a course, and while loading. */
+  protected readonly progress = signal<CourseProgress | null>(null);
+  protected readonly progressError = signal<HttpErrorResponse | null>(null);
+
+  /** How much of a sub-module of this module the student has done. */
+  protected readonly progressOf = computed(() => {
+    const progress = this.progress();
+    return (submoduleId: string) =>
+      progress ? submoduleProgressOf(progress, this.moduleId(), submoduleId) : null;
+  });
 
   /** A sub-module opens under the same route: within the course, or in the coach's library. */
   protected readonly submoduleLink = computed(() => {
@@ -66,6 +85,18 @@ export class ModuleOverview implements OnInit {
         this.error.set(error);
         this.loading.set(false);
       },
+    });
+    this.loadProgress();
+  }
+
+  /** Only students have progress, and only through a course. */
+  private loadProgress(): void {
+    const courseId = this.courseId();
+    if (!courseId || !this.auth.isStudent()) return;
+
+    this.progressService.getMyCourseProgress(courseId).subscribe({
+      next: (progress) => this.progress.set(progress),
+      error: (error: HttpErrorResponse) => this.progressError.set(error),
     });
   }
 }
