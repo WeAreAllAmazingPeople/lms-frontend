@@ -1,41 +1,23 @@
 :host {
   display: block;
-  margin-bottom: 2rem;
+  margin-top: 1.5rem;
 }
 
 .codelab-status {
-  padding: 1.25rem 1.5rem;
-
-  &--done {
-    border-color: var(--lms-success);
-    background: var(--lms-success-soft);
-  }
-
   &__title {
     display: block;
     font-size: 0.9rem;
     color: var(--lms-text-muted);
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
 
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    .form-select {
-      max-width: 16rem;
-    }
-  }
-
-  &__done {
-    color: var(--lms-success);
-    font-weight: 700;
+  &__select {
+    max-width: 16rem;
   }
 
   &__message {
     min-height: 1.25rem; // keeps the layout still when "Saved" appears
-    margin: 0.5rem 0 0;
+    margin: 0.25rem 0 0;
     font-size: 0.85rem;
     color: var(--lms-text-muted);
   }

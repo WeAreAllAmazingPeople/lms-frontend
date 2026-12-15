@@ -66,7 +66,6 @@ describe('CodelabStatus', () => {
 
     expect(message()).toBe('Saved');
     expect(fixture.componentInstance.status()).toBe('DONE');
-    expect(el.querySelector('.codelab-status--done')).not.toBeNull();
   });
 
   it('goes back to the saved status and shows the error when saving fails', async () => {

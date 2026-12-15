@@ -23,12 +23,6 @@
       }
     </header>
 
-    @if (auth.isStudent()) {
-      @if (courseId(); as courseId) {
-        <app-codelab-status [courseId]="courseId" [codelabId]="codelabId()" [(status)]="myStatus" />
-      }
-    }
-
     <article class="codelab-detail__card card-lms">
       <h2 class="codelab-detail__title font-monospace">// description</h2>
       <p class="codelab-detail__description">{{ codelab.description }}</p>
@@ -37,6 +31,12 @@
         <a class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">
           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open codelab
         </a>
+      }
+
+      @if (auth.isStudent()) {
+        @if (courseId(); as courseId) {
+          <app-codelab-status [courseId]="courseId" [codelabId]="codelabId()" [(status)]="myStatus" />
+        }
       }
     </article>
 
