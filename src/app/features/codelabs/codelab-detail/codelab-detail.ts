@@ -5,6 +5,7 @@ import { CodelabService } from '../codelab.service';
 import { Codelab } from '../codelab.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
+import { CodelabDiscussion } from '../../discussions/codelab-discussion/codelab-discussion';
 
 /** Where the "back" link of the page goes. */
 interface BackLink {
@@ -20,11 +21,16 @@ interface BackLink {
  *  - student (or coach), through a course:       /courses/:courseId/sub-modules/:submoduleId/codelabs/:codelabId
  *      -> GET /api/courses/{courseId}/codelabs/{id}         (CourseCodelabController)
  *
- * The discussion of the codelab (CDD-2) will be shown on this page as well.
+ * CDD-2: onder de codelab staat de discussie (<app-codelab-discussion>, zie features/discussions).
+ * Een discussie hoort bij één klas, en welke klassen er zijn weten we enkel via een cursus.
+ * Daarom tonen we ze alleen op de cursus-route (als `courseId` ingevuld is); op de coach-routes
+ * zonder cursus toont de HTML een korte uitleg in de plaats. Die keuze gebeurt in de HTML met
+ * `@if (courseId(); as courseId)`.
  */
 @Component({
   selector: 'app-codelab-detail',
-  imports: [RouterLink, ErrorMessage],
+  // Een component dat je in de HTML gebruikt, moet hier in `imports` staan (zoals een Java import).
+  imports: [RouterLink, ErrorMessage, CodelabDiscussion],
   templateUrl: './codelab-detail.html',
   styleUrl: './codelab-detail.scss',
 })

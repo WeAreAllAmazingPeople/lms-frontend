@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Codelab, CreateCodelabRequest } from './codelab.model';
-import { submoduleUrl, courseSubmoduleUrl } from '../submodules/submodule.service';
+import { submoduleUrl } from '../submodules/submodule.service';
 
 /** The codelab library: all codelabs, linked to a sub-module or not. */
 export const CODELABS_URL = '/api/codelabs';
@@ -13,13 +13,17 @@ export const codelabUrl = (codelabId: string) => `${CODELABS_URL}/${encodeURICom
 /** The codelabs linked to one sub-module, in the order of that sub-module. */
 export const submoduleCodelabsUrl = (submoduleId: string) => `${submoduleUrl(submoduleId)}/codelabs`;
 
+/** All codelabs of one course. */
+export const courseCodelabsUrl = (courseId: string) =>
+  `/api/courses/${encodeURIComponent(courseId)}/codelabs`;
+
 /** The codelabs of one sub-module of one course; 404 when the sub-module is not part of it. */
 export const courseSubmoduleCodelabsUrl = (courseId: string, submoduleId: string) =>
-  `${courseSubmoduleUrl(courseId, submoduleId)}/codelabs`;
+  `${courseCodelabsUrl(courseId)}?submoduleId=${encodeURIComponent(submoduleId)}`;
 
 /** One codelab of one course; 404 when it is not part of that course. */
 export const courseCodelabUrl = (courseId: string, codelabId: string) =>
-  `/api/courses/${encodeURIComponent(courseId)}/codelabs/${encodeURIComponent(codelabId)}`;
+  `${courseCodelabsUrl(courseId)}/${encodeURIComponent(codelabId)}`;
 
 /** API client for the codelabs of the backend. */
 @Injectable({ providedIn: 'root' })
@@ -42,7 +46,8 @@ export class CodelabService {
   }
 
   /**
-   * The codelabs of one sub-module of a course. Coaches, and students who may see that course.
+   * The codelabs of one sub-module of a course, in the order of the sub-module
+   * (`CourseCodelabController`, `?submoduleId=`). Coaches, and students who may see that course.
    */
   getCodelabsForCourseSubmodule(courseId: string, submoduleId: string): Observable<Codelab[]> {
     return this.http.get<Codelab[]>(courseSubmoduleCodelabsUrl(courseId, submoduleId));

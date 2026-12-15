@@ -13,7 +13,7 @@ export const moduleUrl = (moduleId: string) => `${MODULES_URL}/${encodeURICompon
 export const modulesUrl = (courseId: string) =>
   `/api/courses/${encodeURIComponent(courseId)}/modules`;
 
-/** The link between one course and one module. */
+/** One module of one course (GET), or the link between them (PUT / DELETE). */
 export const courseModuleUrl = (courseId: string, moduleId: string) =>
   `${modulesUrl(courseId)}/${encodeURIComponent(moduleId)}`;
 
@@ -32,8 +32,17 @@ export class ModuleService {
     return this.http.get<Module>(moduleUrl(moduleId));
   }
 
+  /** The modules of a course, in the order of the course. Coaches, and students who may see it. */
   getModulesForCourse(courseId: string): Observable<Module[]> {
     return this.http.get<Module[]>(modulesUrl(courseId));
+  }
+
+  /**
+   * One module of a course (`CourseModuleController`). Coaches, and students who may see that
+   * course. The backend answers 404 when the module is not part of the course.
+   */
+  getModuleForCourse(courseId: string, moduleId: string): Observable<Module> {
+    return this.http.get<Module>(courseModuleUrl(courseId, moduleId));
   }
 
   /** Creates a module; with a `courseId` it is linked to that course right away. Coaches only. */

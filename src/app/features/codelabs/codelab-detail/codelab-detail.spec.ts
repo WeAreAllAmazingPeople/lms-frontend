@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { CodelabDetail } from './codelab-detail';
 import { codelabUrl, courseCodelabUrl } from '../codelab.service';
 import { Codelab } from '../codelab.model';
+import { AuthService } from '../../../core/auth/auth.service';
 
 describe('CodelabDetail', () => {
   let fixture: ComponentFixture<CodelabDetail>;
@@ -23,7 +24,13 @@ describe('CodelabDetail', () => {
   const render = async (inputs: { codelabId: string; submoduleId?: string; courseId?: string }) => {
     await TestBed.configureTestingModule({
       imports: [CodelabDetail],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        // The course route shows the discussion (CDD-2), which reads the role from AuthService.
+        { provide: AuthService, useValue: { isCoach: () => false } },
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(CodelabDetail);
