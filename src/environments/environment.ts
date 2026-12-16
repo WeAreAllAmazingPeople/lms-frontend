@@ -1,5 +1,6 @@
 export const environment = {
-  apiUrl: 'https://fo-a46c5ecf73b045e0bee466d1029004a4.ecs.eu-west-3.on.aws',
+  // Local backend. Deploy frontend (PROD) replaces http://localhost:8080 with the repository variable BACKEND_URL.
+  apiUrl: 'http://localhost:8080/api',
   keycloak: {
     url: 'https://keycloak.switchfully.com',
     realm: 'endproject-winx',

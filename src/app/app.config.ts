@@ -18,6 +18,7 @@ import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { backendBearerCondition } from './core/auth/auth.interceptor';
+import { apiBaseUrlInterceptor } from './core/http/api-base-url.interceptor';
 import { CurrentUserService } from './core/user/current-user.service';
 
 export const appConfig: ApplicationConfig = {
@@ -44,7 +45,8 @@ export const appConfig: ApplicationConfig = {
       provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
       useValue: [backendBearerCondition(environment.apiUrl)],
     },
-    provideHttpClient(withInterceptors([includeBearerTokenInterceptor])),
+    // First make /api/... absolute (no dev-server proxy on GitHub Pages), then add the Bearer token
+    provideHttpClient(withInterceptors([apiBaseUrlInterceptor, includeBearerTokenInterceptor])),
     provideRouter(routes, withComponentInputBinding()), // route params (e.g. :courseId) become component inputs
     // Saves the logged-in user in our database (also right after registering)
     provideAppInitializer(() => {
