@@ -1,13 +1,14 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { ModuleService } from '../module.service';
 import { Module } from '../module.model';
 import { SubmoduleService } from '../../submodules/submodule.service';
 import { Submodule } from '../../submodules/submodule.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
+import { AddExisting } from '../../../shared/components/add-existing/add-existing';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ProgressService } from '../../progress/progress.service';
 import { CourseProgress, submoduleProgressOf } from '../../progress/progress.model';
@@ -27,7 +28,7 @@ import { CourseProgress, submoduleProgressOf } from '../../progress/progress.mod
  */
 @Component({
   selector: 'app-module-overview',
-  imports: [ErrorMessage, RouterLink, ProgressBar],
+  imports: [ErrorMessage, RouterLink, ProgressBar, AddExisting],
   templateUrl: './module-overview.html',
   styleUrl: '../course-modules/course-modules.scss',
 })
@@ -35,7 +36,7 @@ export class ModuleOverview implements OnInit {
   private readonly moduleService = inject(ModuleService);
   private readonly submoduleService = inject(SubmoduleService);
   private readonly progressService = inject(ProgressService);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
 
   /** Filled from the route parameter `:moduleId`. */
   readonly moduleId = input.required<string>();
@@ -65,6 +66,27 @@ export class ModuleOverview implements OnInit {
     return (submoduleId: string) => [...prefix, 'sub-modules', submoduleId];
   });
 
+  /** For "Add existing submodule": the submodule library, and linking one to this module. */
+  protected readonly submoduleLibrary = () => this.submoduleService.getSubmodules();
+  protected readonly linkSubmodule = (submoduleId: string) =>
+    this.submoduleService.linkToModule(this.moduleId(), submoduleId);
+  protected readonly submoduleIds = computed(() => this.submodules().map((s) => s.id));
+
+  /** Loads the sub-modules again after one was added. */
+  protected reloadSubmodules(): void {
+    this.loadSubmodules().subscribe({
+      next: (submodules) => this.submodules.set(submodules),
+      error: (error: HttpErrorResponse) => this.error.set(error),
+    });
+  }
+
+  private loadSubmodules(): Observable<Submodule[]> {
+    const courseId = this.courseId();
+    return courseId
+      ? this.submoduleService.getSubmodulesForCourseModule(courseId, this.moduleId())
+      : this.submoduleService.getSubmodulesForModule(this.moduleId());
+  }
+
   ngOnInit(): void {
     // Route inputs are only set after the constructor, so the choice is made here.
     const courseId = this.courseId();
@@ -72,9 +94,7 @@ export class ModuleOverview implements OnInit {
       module: courseId
         ? this.moduleService.getModuleForCourse(courseId, this.moduleId())
         : this.moduleService.getModule(this.moduleId()),
-      submodules: courseId
-        ? this.submoduleService.getSubmodulesForCourseModule(courseId, this.moduleId())
-        : this.submoduleService.getSubmodulesForModule(this.moduleId()),
+      submodules: this.loadSubmodules(),
     }).subscribe({
       next: ({ module, submodules }) => {
         this.module.set(module);

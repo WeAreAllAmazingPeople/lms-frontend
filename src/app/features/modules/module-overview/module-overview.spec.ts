@@ -8,6 +8,7 @@ import { ModuleOverview } from './module-overview';
 import { courseModuleUrl, moduleUrl } from '../module.service';
 import { courseModuleSubmodulesUrl, submodulesUrl } from '../../submodules/submodule.service';
 import { Submodule } from '../../submodules/submodule.model';
+import { addExisting } from '../../../../testing/add-existing';
 
 describe('ModuleOverview', () => {
   const moduleId = 'm1';
@@ -29,7 +30,7 @@ describe('ModuleOverview', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         // Only a student loads their progress (PRO-2); the other tests run as a coach.
-        { provide: AuthService, useValue: { isStudent: () => student } },
+        { provide: AuthService, useValue: { isStudent: () => student, isCoach: () => !student } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -47,6 +48,28 @@ describe('ModuleOverview', () => {
 
   describe('library route (/modules/:moduleId)', () => {
     beforeEach(() => render());
+
+    it('lets a coach add an existing submodule and shows it', async () => {
+      const oop = { id: 's1', name: 'OOP' };
+      const collections = { id: 's2', name: 'Collections' };
+      http.expectOne(moduleUrl(moduleId)).flush({ id: moduleId, name: 'Java Fundamentals' });
+      http.expectOne(submodulesUrl(moduleId)).flush([oop]);
+      await fixture.whenStable();
+
+      await addExisting(
+        el,
+        fixture,
+        () => http.expectOne('/api/submodules').flush([oop, collections]),
+        's2',
+      );
+      const put = http.expectOne(`${submodulesUrl(moduleId)}/s2`);
+      expect(put.request.method).toBe('PUT');
+      put.flush(null);
+      http.expectOne(submodulesUrl(moduleId)).flush([oop, collections]);
+      await fixture.whenStable();
+
+      expect(el.querySelectorAll('.module-list__link').length).toBe(2);
+    });
 
     it('shows the module name and all its sub-modules', async () => {
       expect(el.textContent).toContain('Loading sub-modules…');

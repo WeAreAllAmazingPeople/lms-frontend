@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { SubmoduleService } from '../submodule.service';
 import { Submodule } from '../submodule.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
+import { AddExisting } from '../../../shared/components/add-existing/add-existing';
 import { CodelabService } from '../../codelabs/codelab.service';
 import { Codelab } from '../../codelabs/codelab.model';
 import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
@@ -27,7 +28,7 @@ import { CourseProgress, statusLabel, statusOf } from '../../progress/progress.m
  */
 @Component({
   selector: 'app-submodule-overview',
-  imports: [RouterLink, ErrorMessage],
+  imports: [RouterLink, ErrorMessage, AddExisting],
   templateUrl: './submodule-overview.html',
   styleUrl: './submodule-overview.scss',
 })
@@ -35,7 +36,7 @@ export class SubmoduleOverview implements OnInit {
   private readonly submoduleService = inject(SubmoduleService);
   private readonly codelabService = inject(CodelabService);
   private readonly progressService = inject(ProgressService);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
 
   /** Filled from the route parameter `:submoduleId`. */
   readonly submoduleId = input.required<string>();
@@ -78,6 +79,17 @@ export class SubmoduleOverview implements OnInit {
     return (codelabId: string) => [...prefix, ...base, codelabId];
   });
 
+  /** For "Add existing codelab": the codelab library, and linking one to this sub-module. */
+  protected readonly codelabLibrary = () => this.codelabService.getCodelabs();
+  protected readonly linkCodelab = (codelabId: string) =>
+    this.codelabService.linkToSubmodule(this.submoduleId(), codelabId);
+  protected readonly codelabIds = computed(() => (this.codelabs().data ?? []).map((c) => c.id));
+
+  /** Loads the codelabs again after one was added. */
+  protected reloadCodelabs(): void {
+    toLoadState(this.loadCodelabs()).subscribe((state) => this.codelabs.set(state));
+  }
+
   ngOnInit(): void {
     // Route inputs are only set after the constructor, so the choice is made here.
     this.load().subscribe({
@@ -90,7 +102,7 @@ export class SubmoduleOverview implements OnInit {
         this.loading.set(false);
       },
     });
-    toLoadState(this.loadCodelabs()).subscribe((state) => this.codelabs.set(state));
+    this.reloadCodelabs();
     this.loadProgress();
   }
 

@@ -9,6 +9,7 @@ import { Course } from '../../courses/course.model';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
+import { AddExisting } from '../../../shared/components/add-existing/add-existing';
 import { ProgressService } from '../../progress/progress.service';
 import { CourseProgress, moduleProgressOf } from '../../progress/progress.model';
 
@@ -20,7 +21,7 @@ import { CourseProgress, moduleProgressOf } from '../../progress/progress.model'
  */
 @Component({
   selector: 'app-course-modules',
-  imports: [RouterLink, ErrorMessage, ProgressBar],
+  imports: [RouterLink, ErrorMessage, ProgressBar, AddExisting],
   templateUrl: './course-modules.html',
   styleUrl: './course-modules.scss',
 })
@@ -47,6 +48,20 @@ export class CourseModules implements OnInit {
     const progress = this.progress();
     return (moduleId: string) => (progress ? moduleProgressOf(progress, moduleId) : null);
   });
+
+  /** For "Add existing module": the module library, and linking one to this course. */
+  protected readonly moduleLibrary = () => this.moduleService.getModules();
+  protected readonly linkModule = (moduleId: string) =>
+    this.moduleService.linkToCourse(this.courseId(), moduleId);
+  protected readonly moduleIds = computed(() => this.modules().map((m) => m.id));
+
+  /** Loads the modules again after one was added. */
+  protected reloadModules(): void {
+    this.moduleService.getModulesForCourse(this.courseId()).subscribe({
+      next: (modules) => this.modules.set(modules),
+      error: (error: HttpErrorResponse) => this.error.set(error),
+    });
+  }
 
   ngOnInit(): void {
     // All requests run at the same time; the page shows once all have answered.

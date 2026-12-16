@@ -9,6 +9,7 @@ import { KeycloakTestController } from '../../../../testing/keycloak-mock';
 import { provideRouter } from '@angular/router';
 import { myCourseProgressUrl } from '../../progress/progress.service';
 import { CourseProgress } from '../../progress/progress.model';
+import { addExisting } from '../../../../testing/add-existing';
 
 describe('CourseModules', () => {
   const courseId = 'course-1';
@@ -98,6 +99,27 @@ describe('CourseModules', () => {
     expect(link?.textContent?.trim()).toBe('Edit name');
   });
 
+  it('lets coaches add an existing module and shows it', async () => {
+    http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
+    await fixture.whenStable();
+
+    const spring = { id: 'm2', name: 'Spring Boot' };
+    await addExisting(
+      el,
+      fixture,
+      () => http.expectOne('/api/modules').flush([{ id: 'm1', name: 'Java Fundamentals' }, spring]),
+      'm2',
+    );
+    const put = http.expectOne(`${modulesUrl(courseId)}/m2`);
+    expect(put.request.method).toBe('PUT');
+    put.flush(null);
+    http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }, spring]);
+    await fixture.whenStable();
+
+    expect(items()).toEqual(['Java Fundamentals', 'Spring Boot']);
+  });
+
   it('does not show students the edit link', async () => {
     TestBed.resetTestingModule();
     await render(['STUDENT']);
@@ -107,6 +129,7 @@ describe('CourseModules', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('a[href="/courses/course-1/edit"]')).toBeNull();
+    expect(el.querySelector('app-add-existing')).toBeNull();
   });
 
   it('shows coaches a link to edit the name of each module', async () => {
