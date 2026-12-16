@@ -59,6 +59,23 @@ describe('ClassOverview', () => {
     expect(el.textContent).toContain('No students in this class yet.');
   });
 
+  it('loads the new class when the classId changes', async () => {
+    http.expectOne(url).flush(overview);
+    await fixture.whenStable();
+
+    fixture.componentRef.setInput('classId', 'class-2');
+    fixture.detectChanges();
+    http.expectOne(`${CLASSES_URL}/class-2`).flush({ ...overview, id: 'class-2', name: 'PYTHON_2027_01' });
+    await fixture.whenStable();
+
+    expect(el.querySelector('h1')?.textContent).toBe('PYTHON_2027_01');
+  });
+
+  it('links back to the profile page', () => {
+    http.expectOne(url).flush(overview);
+    expect(el.querySelector('.class-overview__back')?.getAttribute('href')).toBe('/profile');
+  });
+
   it('shows an error when the user is not a member of the class', async () => {
     http.expectOne(url).flush(null, { status: 403, statusText: 'Forbidden' });
     await fixture.whenStable();

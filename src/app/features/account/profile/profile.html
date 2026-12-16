@@ -13,8 +13,9 @@
     <dd class="text-capitalize">{{ auth.roleLabel() }}</dd>
   </dl>
 
-  <app-my-classes />
-
+  @if (!auth.isCoach()) {
+    <app-my-classes />
+  }
 
   <div class="profile__actions">
     <a class="btn btn--ghost" routerLink="/profile/edit">
