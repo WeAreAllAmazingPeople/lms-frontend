@@ -1,30 +1,42 @@
 <section class="hero">
   <h1>Learning that works for everyone</h1>
   <p class="hero__lead">
-    Follow your courses, track your progress and get clear feedback fast. Teaching a course should
-    feel just as good as taking one.
+    @if (auth.isCoach()) {
+      Welcome back, {{ auth.displayName() }}. Manage your classes and build courses from modules,
+      submodules and codelabs.
+    } @else if (auth.isLoggedIn()) {
+      Welcome back, {{ auth.displayName() }}. Pick up your course where you left off.
+    } @else {
+      Join a class, follow its course step by step and see your progress. Coaches build the courses
+      and guide their classes.
+    }
   </p>
   <div class="hero__actions">
-    <a routerLink="/courses" class="btn btn--primary">Browse courses</a>
-    @if (!auth.isLoggedIn()) {
+    @if (auth.isCoach()) {
+      <a routerLink="/dashboard" class="btn btn--primary">Open dashboard</a>
+      <a routerLink="/my-classes" class="btn btn--ghost">My Classes</a>
+    } @else if (auth.isLoggedIn()) {
+      <a routerLink="/my-classes" class="btn btn--primary">Go to my class(es)</a>
+      <a routerLink="/courses" class="btn btn--ghost">Browse courses</a>
+    } @else {
+      <a routerLink="/login" class="btn btn--primary">Log in</a>
       <a routerLink="/register" class="btn btn--ghost">Register</a>
-      <a routerLink="/login" class="btn btn--ghost">Log in</a>
     }
   </div>
 </section>
 
 <section class="features" aria-label="What you can do">
   <article class="card">
-    <h2>📚 Course overview</h2>
-    <p>See every available course and its details in one place.</p>
+    <h2>🏫 Join a class</h2>
+    <p>Students enroll in a class. Every class follows one course.</p>
   </article>
   <article class="card">
     <h2>📈 Track progress</h2>
-    <p>Know exactly where you stand and what comes next.</p>
+    <p>Mark codelabs as done and see how far you are in your course.</p>
   </article>
   <article class="card">
     <h2>💬 Fast feedback</h2>
-    <p>Clear feedback from coaches, right when you need it.</p>
+    <p>Discuss every codelab with your class and your coaches.</p>
   </article>
 </section>
 
@@ -32,17 +44,19 @@
   <div class="role">
     <h2>For students</h2>
     <ul>
-      <li>Enroll in courses and follow modules step by step</li>
-      <li>Follow your progression at a glance</li>
-      <li>Receive feedback on your work</li>
+      <li>Join a class: it teaches you a course</li>
+      <li>Follow the course module by module, down to each codelab</li>
+      <li>Mark codelabs as done and follow your progress</li>
+      <li>Ask questions and share how a codelab went in your class discussion</li>
     </ul>
   </div>
   <div class="role">
     <h2>For coaches</h2>
     <ul>
-      <li>Create and manage course content</li>
-      <li>Follow up on every student's progress</li>
-      <li>Give quick, structured feedback</li>
+      <li>Create classes and link them to a course</li>
+      <li>Build courses from modules, submodules and codelabs, and reuse what's already there</li>
+      <li>See who is in each of your classes</li>
+      <li>Follow and answer the discussions of your classes</li>
     </ul>
   </div>
 </section>

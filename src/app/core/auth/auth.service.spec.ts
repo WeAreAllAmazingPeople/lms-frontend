@@ -22,10 +22,10 @@ describe('AuthService', () => {
       expect(auth.userId()).toBe('');
     });
 
-    it('opens the Keycloak registration page, returning to /profile', async () => {
+    it('opens the Keycloak registration page, returning to the start page', async () => {
       await auth.register();
       expect(kc.keycloak.register).toHaveBeenCalledWith({
-        redirectUri: `${window.location.origin}/profile`,
+        redirectUri: `${window.location.origin}/start`,
       });
     });
   });

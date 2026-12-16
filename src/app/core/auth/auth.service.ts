@@ -1,12 +1,16 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { Router } from '@angular/router';
 import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL } from 'keycloak-angular';
 
 export type AppRole = 'STUDENT' | 'COACH';
 
-/** Page the user lands on after logging in or registering. */
-export const LOGIN_REDIRECT_PATH = '/profile';
+/**
+ * Page that sends a user who just logged in or registered to their own start page
+ * (coaches: the dashboard, students: their classes). See `landingGuard`.
+ */
+export const LOGIN_REDIRECT_PATH = '/start';
 
 /**
  * Thin wrapper around keycloak-js that exposes the login state as signals,
@@ -17,6 +21,7 @@ export class AuthService {
   private readonly keycloak = inject(Keycloak);
   private readonly keycloakEvents = inject(KEYCLOAK_EVENT_SIGNAL);
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
 
   // keycloak-js is not reactive: every Keycloak event (ready, login, token refresh,
   // logout, ...) re-reads its state so the signals below stay up to date.
@@ -73,8 +78,11 @@ export class AuthService {
     return this.roles().includes(role.toUpperCase());
   }
 
-  /** Sends the user to the Keycloak login page; afterwards Keycloak redirects back to `redirectPath`. */
-  login(redirectPath: string = LOGIN_REDIRECT_PATH): Promise<void> {
+  /**
+   * Sends the user to the Keycloak login page; afterwards Keycloak redirects back to `redirectPath`.
+   * By default that is the page the user is on now, or their start page when they are on the home page.
+   */
+  login(redirectPath: string = this.currentPageOrStart()): Promise<void> {
     return this.keycloak.login({ redirectUri: this.absoluteUrl(redirectPath) });
   }
 
@@ -97,6 +105,11 @@ export class AuthService {
   /** Ends the Keycloak session and returns to the home page. */
   logout(): Promise<void> {
     return this.keycloak.logout({ redirectUri: this.absoluteUrl('/') });
+  }
+
+  private currentPageOrStart(): string {
+    const url = this.router.url;
+    return url === '/' || url === '' ? LOGIN_REDIRECT_PATH : url;
   }
 
   private absoluteUrl(path: string): string {

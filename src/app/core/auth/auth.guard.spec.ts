@@ -7,7 +7,13 @@ import {
   UrlTree,
 } from '@angular/router';
 import { provideRouter } from '@angular/router';
-import { authGuard, loginRedirectGuard, registerRedirectGuard, roleGuard } from './auth.guard';
+import {
+  authGuard,
+  landingGuard,
+  loginRedirectGuard,
+  registerRedirectGuard,
+  roleGuard,
+} from './auth.guard';
 import { KeycloakTestController } from '../../../testing/keycloak-mock';
 
 describe('auth guards', () => {
@@ -71,32 +77,51 @@ describe('auth guards', () => {
   });
 
   describe('loginRedirectGuard (/login)', () => {
-    it('starts the Keycloak login, returning to /profile', async () => {
+    it('starts the Keycloak login, returning to the start page', async () => {
       expect(await run(loginRedirectGuard, '/login')).toBe(false);
       expect(kc.keycloak.login).toHaveBeenCalledWith({
-        redirectUri: `${window.location.origin}/profile`,
+        redirectUri: `${window.location.origin}/start`,
       });
     });
 
-    it('goes straight to /profile when already logged in', async () => {
+    it('goes straight to the start page when already logged in', async () => {
       kc.loginAs();
-      expect(serialize(await run(loginRedirectGuard, '/login'))).toBe('/profile');
+      expect(serialize(await run(loginRedirectGuard, '/login'))).toBe('/start');
       expect(kc.keycloak.login).not.toHaveBeenCalled();
     });
   });
 
   describe('registerRedirectGuard (/register)', () => {
-    it('opens the Keycloak registration page, returning to /profile', async () => {
+    it('opens the Keycloak registration page, returning to the start page', async () => {
       expect(await run(registerRedirectGuard, '/register')).toBe(false);
       expect(kc.keycloak.register).toHaveBeenCalledWith({
-        redirectUri: `${window.location.origin}/profile`,
+        redirectUri: `${window.location.origin}/start`,
       });
     });
 
-    it('goes straight to /profile when already logged in', async () => {
+    it('goes straight to the start page when already logged in', async () => {
       kc.loginAs();
-      expect(serialize(await run(registerRedirectGuard, '/register'))).toBe('/profile');
+      expect(serialize(await run(registerRedirectGuard, '/register'))).toBe('/start');
       expect(kc.keycloak.register).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('landingGuard (/start)', () => {
+    it('sends coaches to the dashboard', async () => {
+      kc.loginAs({ roles: ['coach', 'student'] });
+      expect(serialize(await run(landingGuard, '/start'))).toBe('/dashboard');
+    });
+
+    it('sends students to their classes', async () => {
+      kc.loginAs({ roles: ['student'] });
+      expect(serialize(await run(landingGuard, '/start'))).toBe('/my-classes');
+    });
+
+    it('starts the Keycloak login for logged-out users', async () => {
+      expect(await run(landingGuard, '/start')).toBe(false);
+      expect(kc.keycloak.login).toHaveBeenCalledWith({
+        redirectUri: `${window.location.origin}/start`,
+      });
     });
   });
 });

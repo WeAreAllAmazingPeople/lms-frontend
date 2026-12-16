@@ -139,18 +139,26 @@ describe('HeaderComponent', () => {
       expect(logoutButton()).toBeNull();
     });
 
-    it('opens the Keycloak registration page and comes back on /profile', () => {
+    it('opens the Keycloak registration page and comes back on the start page', () => {
       registerButton().click();
       expect(kc.keycloak.register).toHaveBeenCalledWith({
-        redirectUri: `${window.location.origin}/profile`,
+        redirectUri: `${window.location.origin}/start`,
       });
       expect(kc.keycloak.login).not.toHaveBeenCalled();
     });
 
-    it('starts the Keycloak login and comes back on /profile', () => {
+    it('on the home page, starts the Keycloak login and comes back on the start page', () => {
       loginButton().click();
       expect(kc.keycloak.login).toHaveBeenCalledWith({
-        redirectUri: `${window.location.origin}/profile`,
+        redirectUri: `${window.location.origin}/start`,
+      });
+    });
+
+    it('on another page, comes back on that page after logging in', async () => {
+      await router.navigateByUrl('/courses?page=2');
+      loginButton().click();
+      expect(kc.keycloak.login).toHaveBeenCalledWith({
+        redirectUri: `${window.location.origin}/courses?page=2`,
       });
     });
 

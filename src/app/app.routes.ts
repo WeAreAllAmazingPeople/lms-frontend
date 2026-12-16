@@ -4,6 +4,7 @@ import { Profile } from './features/account/profile/profile';
 import { Forbidden } from './features/forbidden/forbidden';
 import {
   authGuard,
+  landingGuard,
   loginRedirectGuard,
   registerRedirectGuard,
   roleGuard,
@@ -13,6 +14,7 @@ export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', canActivate: [loginRedirectGuard], children: [] }, // No login page of our own for now: /login starts the Keycloak login
   { path: 'register', canActivate: [registerRedirectGuard], children: [] }, // Same for registering: /register opens the Keycloak registration page
+  { path: 'start', canActivate: [landingGuard], children: [] }, // After login: dashboard (coach) or my classes (student)
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   {
     path: 'profile/edit',

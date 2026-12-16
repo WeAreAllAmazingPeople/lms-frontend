@@ -11,6 +11,8 @@ import { ModuleService } from '../modules/module.service';
 import { Module } from '../modules/module.model';
 import { CodelabService } from '../codelabs/codelab.service';
 import { Codelab } from '../codelabs/codelab.model';
+import { ClassesService } from '../classes/classes.service';
+import { ClassGroup } from '../classes/classes.model';
 
 describe('Dashboard', () => {
   let fixture: ComponentFixture<Dashboard>;
@@ -29,11 +31,13 @@ describe('Dashboard', () => {
     modules = of([]),
     submodules = of([]),
     codelabs = of([]),
+    classes = of([]),
   }: {
     courses?: Observable<Course[]>;
     modules?: Observable<Module[]>;
     submodules?: Observable<Submodule[]>;
     codelabs?: Observable<Codelab[]>;
+    classes?: Observable<ClassGroup[]>;
   } = {}) => {
     await TestBed.configureTestingModule({
       imports: [Dashboard],
@@ -43,6 +47,7 @@ describe('Dashboard', () => {
         { provide: ModuleService, useValue: { getModules: () => modules } },
         { provide: SubmoduleService, useValue: { getSubmodules: () => submodules } },
         { provide: CodelabService, useValue: { getCodelabs: () => codelabs } },
+        { provide: ClassesService, useValue: { getMyClasses: () => classes } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Dashboard);
@@ -84,8 +89,16 @@ describe('Dashboard', () => {
       '// submodules',
       '// codelabs',
     ]);
-    expect(clean(row('classes').querySelector('.overview-row__unavailable'))).toContain(
-      'Classes are not available yet.',
+  });
+
+  it('shows the classes the coach teaches, each linked to its page, and a link to all of them', async () => {
+    await render({ classes: of([{ id: 'k1', name: 'JAVA_2026_09', courseId: null }]) });
+
+    expect(cards('classes')).toEqual(['JAVA_2026_09', 'See all (1)']);
+    const first = row('classes').querySelector('a.overview-row__item') as HTMLAnchorElement;
+    expect(first.getAttribute('href')).toBe('/classes/k1');
+    expect(row('classes').querySelector('.overview-row__see-all')?.getAttribute('href')).toBe(
+      '/my-classes',
     );
   });
 
