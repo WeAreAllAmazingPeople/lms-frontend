@@ -60,6 +60,12 @@ export class AuthService {
 
   readonly isCoach = computed(() => this.hasRole('COACH'));
 
+  /**
+   * Only students have progress (PRO-1). Coaches often have the STUDENT role in Keycloak too;
+   * like the backend (TokenClaims.role), a user with both roles counts as a coach.
+   */
+  readonly isStudent = computed(() => this.hasRole('STUDENT') && !this.isCoach());
+
   /** How the user is described in the UI: 'coach' or 'student'. */
   readonly roleLabel = computed(() => (this.isCoach() ? 'coach' : 'student'));
 

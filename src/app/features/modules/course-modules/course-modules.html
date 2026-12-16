@@ -21,16 +21,26 @@
   } @else if (error(); as error) {
     <app-error-message [httpError]="error" />
   } @else {
+    <app-error-message [httpError]="progressError()" />
     @if (modules().length) {
       <ul class="module-list">
         @for (module of modules(); track module.id) {
           <li class="module-list__item card-lms">
             <i class="bi bi-collection" aria-hidden="true"></i>
-            <a
-              class="module-list__link"
-              [routerLink]="['/courses', courseId(), 'modules', module.id]"
-              >{{ module.name }}</a
-            >
+            <div class="module-list__body">
+              <a
+                class="module-list__link"
+                [routerLink]="['/courses', courseId(), 'modules', module.id]"
+                >{{ module.name }}</a
+              >
+              @if (progressOf()(module.id); as count) {
+                <app-progress-bar
+                  [done]="count.done"
+                  [total]="count.total"
+                  [label]="'Progress of ' + module.name"
+                />
+              }
+            </div>
             @if (auth.isCoach()) {
               <a
                 class="module-list__edit btn btn-sm btn-outline-secondary"

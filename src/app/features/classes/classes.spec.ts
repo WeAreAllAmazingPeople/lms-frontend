@@ -25,7 +25,7 @@ describe('ClassesService', () => {
   });
 
   it('creates a class with POST /api/class-groups', () => {
-    const created: ClassGroup = { id: '1', name: 'JAVA_2026_11' };
+    const created: ClassGroup = { id: '1', name: 'JAVA_2026_11', courseId: null };
     let result: ClassGroup | undefined;
 
     service.createClass({ name: 'JAVA_2026_11' }).subscribe((r) => (result = r));
@@ -38,7 +38,7 @@ describe('ClassesService', () => {
   });
 
   it('gets all classes with GET /api/class-groups', () => {
-    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11' }];
+    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11', courseId: null }];
     let result: ClassGroup[] | undefined;
 
     service.getAllClasses().subscribe((r) => (result = r));
@@ -50,7 +50,7 @@ describe('ClassesService', () => {
   });
 
   it('gets my classes with GET /api/class-groups/mine', () => {
-    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11' }];
+    const classes: ClassGroup[] = [{ id: '1', name: 'JAVA_2026_11', courseId: null }];
     let result: ClassGroup[] | undefined;
 
     service.getMyClasses().subscribe((r) => (result = r));
@@ -64,7 +64,7 @@ describe('ClassesService', () => {
   it('joins a class with POST /api/class-groups/{id}/enrollments', () => {
     service.joinClass('1').subscribe();
     const req = http.expectOne('/api/class-groups/1/enrollments');
-    req.flush({ id: 'e1', classGroup: { id: '1', name: 'JAVA_2026_11' } });
+    req.flush({ id: 'e1', classGroup: { id: '1', name: 'JAVA_2026_11', courseId: null } });
 
     expect(req.request.method).toBe('POST');
   });

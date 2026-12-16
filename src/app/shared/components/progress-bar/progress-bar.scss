@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.progress-bar-lms {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--lms-surface-2);
+  border: 1px solid var(--lms-border);
+  overflow: hidden;
+
+  &__fill {
+    height: 100%;
+    background: var(--lms-success);
+    transition: width 0.3s ease;
+  }
+
+  &__text {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--lms-text-muted);
+  }
+
+  &--complete + &__text {
+    color: var(--lms-success);
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-lms__fill {
+    transition: none;
+  }
+}

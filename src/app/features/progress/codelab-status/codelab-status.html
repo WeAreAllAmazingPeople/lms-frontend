@@ -1,0 +1,28 @@
+<label class="codelab-status__title font-monospace" for="codelab-status">// my progress</label>
+
+@if (loadError(); as error) {
+  <app-error-message [httpError]="error" />
+} @else if (status() === null) {
+  <p class="codelab-status__message" role="status">Loading your progress…</p>
+} @else {
+  <select
+    id="codelab-status"
+    class="form-select codelab-status__select"
+    [disabled]="saving()"
+    (change)="change($any($event.target).value)"
+  >
+    @for (option of statuses; track option.value) {
+      <option [value]="option.value" [selected]="option.value === status()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+  <p class="codelab-status__message" role="status">
+    @if (saving()) {
+      Saving…
+    } @else if (saved()) {
+      Saved
+    }
+  </p>
+  <app-error-message [httpError]="saveError()" />
+}

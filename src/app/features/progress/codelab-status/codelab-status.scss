@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.codelab-status {
+  &__title {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--lms-text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  &__select {
+    max-width: 16rem;
+  }
+
+  &__message {
+    min-height: 1.25rem; // keeps the layout still when "Saved" appears
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--lms-text-muted);
+  }
+}

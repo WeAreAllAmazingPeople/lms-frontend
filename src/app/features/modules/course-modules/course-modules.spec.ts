@@ -7,6 +7,8 @@ import { Module } from '../module.model';
 import { COURSES_URL } from '../../courses/course.service';
 import { KeycloakTestController } from '../../../../testing/keycloak-mock';
 import { provideRouter } from '@angular/router';
+import { myCourseProgressUrl } from '../../progress/progress.service';
+import { CourseProgress } from '../../progress/progress.model';
 
 describe('CourseModules', () => {
   const courseId = 'course-1';
@@ -21,6 +23,16 @@ describe('CourseModules', () => {
     Array.from(el.querySelectorAll<HTMLAnchorElement>('a.module-list__link')).map((a) => [
       a.textContent?.trim(),
       a.getAttribute('href'),
+    ]);
+
+  /** A student also loads their progress on the course (PRO-3). */
+  const noProgress: CourseProgress = { done: 0, total: 0, modules: [] };
+  const flushProgress = (progress: CourseProgress = noProgress) =>
+    http.expectOne(myCourseProgressUrl(courseId)).flush(progress);
+  const bars = () =>
+    Array.from(el.querySelectorAll('[role="progressbar"]')).map((bar) => [
+      bar.getAttribute('aria-label'),
+      bar.getAttribute('aria-valuetext'),
     ]);
 
   const render = async (roles: string[]) => {
@@ -89,6 +101,7 @@ describe('CourseModules', () => {
     TestBed.resetTestingModule();
     await render(['STUDENT']);
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    flushProgress();
     http.expectOne(modulesUrl(courseId)).flush([]);
     await fixture.whenStable();
 
@@ -108,6 +121,7 @@ describe('CourseModules', () => {
     TestBed.resetTestingModule();
     await render(['STUDENT']);
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    flushProgress();
     http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
     await fixture.whenStable();
 
@@ -126,6 +140,7 @@ describe('CourseModules', () => {
     TestBed.resetTestingModule();
     await render(['STUDENT']);
     http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+    flushProgress();
     http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
     await fixture.whenStable();
 
@@ -138,5 +153,36 @@ describe('CourseModules', () => {
     await fixture.whenStable();
 
     expect(el.textContent).not.toContain('// sub-modules');
+  });
+
+  describe('progress (PRO-3)', () => {
+    it('shows students a progress bar under every module', async () => {
+      TestBed.resetTestingModule();
+      await render(['STUDENT']);
+      http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+      flushProgress({
+        done: 1,
+        total: 3,
+        modules: [{ moduleId: 'm1', done: 1, total: 3, submodules: [] }],
+      });
+      http.expectOne(modulesUrl(courseId)).flush([
+        { id: 'm1', name: 'Java Fundamentals' },
+        { id: 'm2', name: 'Spring Boot' },
+      ]);
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([
+        ['Progress of Java Fundamentals', '33% completed'],
+        ['Progress of Spring Boot', 'No codelabs yet'],
+      ]);
+    });
+
+    it('shows coaches no progress bars', async () => {
+      http.expectOne(courseUrl).flush({ id: courseId, name: 'Java Backend' });
+      http.expectOne(modulesUrl(courseId)).flush([{ id: 'm1', name: 'Java Fundamentals' }]);
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([]);
+    });
   });
 });

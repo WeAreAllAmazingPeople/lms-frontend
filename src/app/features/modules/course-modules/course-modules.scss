@@ -75,6 +75,19 @@ h1 {
     }
   }
 
+  // The name, and for a student the progress bar under it (PRO-2, PRO-3).
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    app-progress-bar {
+      font-weight: 400;
+    }
+  }
+
   // MOD-2: pushes the coach's edit button to the right of the module name.
   &__edit {
     margin-left: auto;

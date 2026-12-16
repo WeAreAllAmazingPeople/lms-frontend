@@ -1,4 +1,4 @@
-<section class="codelab-detail">
+<section class="codelab-detail" [class.codelab-detail--done]="myStatus() === 'DONE'">
   <nav class="codelab-detail__back">
     <a [routerLink]="back().link">
       <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ back().label }}
@@ -31,6 +31,12 @@
         <a class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">
           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Open codelab
         </a>
+      }
+
+      @if (auth.isStudent()) {
+        @if (courseId(); as courseId) {
+          <app-codelab-status [courseId]="courseId" [codelabId]="codelabId()" [(status)]="myStatus" />
+        }
       }
     </article>
 

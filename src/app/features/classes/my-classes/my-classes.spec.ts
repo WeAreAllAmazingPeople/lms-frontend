@@ -3,19 +3,27 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MyClasses } from './my-classes';
 import { ClassGroup } from '../classes.model';
-import {provideRouter} from '@angular/router';
-import {AuthService} from '../../../core/auth/auth.service';
+import { provideRouter } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
+import { myCourseProgressUrl } from '../../progress/progress.service';
 
 describe('MyClasses', () => {
   let fixture: ComponentFixture<MyClasses>;
   let el: HTMLElement;
   let http: HttpTestingController;
 
-  const java: ClassGroup = { id: '1', name: 'JAVA_2026_09' };
-  const dotnet: ClassGroup = { id: '2', name: 'DOTNET_2026_09' };
+  const java: ClassGroup = { id: '1', name: 'JAVA_2026_09', courseId: null };
+  const dotnet: ClassGroup = { id: '2', name: 'DOTNET_2026_09', courseId: null };
 
   const myClasses = () =>
-    Array.from(el.querySelectorAll('.my-classes__list li')).map((li) => li.textContent?.trim());
+    Array.from(el.querySelectorAll('.my-classes__name, .my-classes__empty')).map((e) =>
+      e.textContent?.trim(),
+    );
+  const bars = () =>
+    Array.from(el.querySelectorAll('[role="progressbar"]')).map((bar) => [
+      bar.getAttribute('aria-label'),
+      bar.getAttribute('aria-valuetext'),
+    ]);
   const options = () => Array.from(el.querySelectorAll('option')).map((o) => o.textContent?.trim());
   const select = () => el.querySelector('select') as HTMLSelectElement;
   const joinButton = () => el.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -39,7 +47,7 @@ describe('MyClasses', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: AuthService, useValue: { isCoach: () => false }}
+        { provide: AuthService, useValue: { isCoach: () => false } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -102,5 +110,42 @@ describe('MyClasses', () => {
 
     const link = el.querySelector('.my-classes__link');
     expect(link?.getAttribute('href')).toBe('/classes/1');
+  });
+
+  describe('progress (PRO-4)', () => {
+    const javaMorning: ClassGroup = { id: '1', name: 'JAVA_2026_09_AM', courseId: 'c1' };
+    const javaEvening: ClassGroup = { id: '2', name: 'JAVA_2026_09_PM', courseId: 'c1' };
+    const spring: ClassGroup = { id: '3', name: 'SPRING_2026_10', courseId: 'c2' };
+    const noCourse: ClassGroup = { id: '4', name: 'DOTNET_2026_09', courseId: null };
+
+    it('shows the progress of the course of every class, loading each course once', async () => {
+      await render([javaMorning, javaEvening, noCourse], []);
+
+      const req = http.expectOne(myCourseProgressUrl('c1'));
+      expect(req.request.method).toBe('GET');
+      req.flush({ done: 1, total: 3, modules: [] });
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([
+        ['Progress of JAVA_2026_09_AM', '33% completed'],
+        ['Progress of JAVA_2026_09_PM', '33% completed'],
+      ]);
+      expect(el.querySelector('.my-classes__no-course')?.textContent?.trim()).toBe(
+        'No course linked yet',
+      );
+    });
+
+    it('still shows the other bars when the progress of one course fails to load', async () => {
+      await render([javaMorning, spring], []);
+
+      http.expectOne(myCourseProgressUrl('c1')).flush({ done: 2, total: 2, modules: [] });
+      http
+        .expectOne(myCourseProgressUrl('c2'))
+        .flush({ detail: 'Server error' }, { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+
+      expect(bars()).toEqual([['Progress of JAVA_2026_09_AM', '100% completed']]);
+      expect(myClasses()).toEqual(['JAVA_2026_09_AM', 'SPRING_2026_10']);
+    });
   });
 });

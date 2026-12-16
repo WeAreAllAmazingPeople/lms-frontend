@@ -15,6 +15,8 @@
   --lms-purple: #6d28d9;
   --lms-purple-rgb: 109, 40, 217;
   --lms-cyan: #0e7490;
+  --lms-success: #15803d; // 5.0:1 on white: completed progress
+  --lms-success-soft: rgba(21, 128, 61, 0.08);
   --lms-on-accent: #ffffff; // text on pink buttons
   --lms-gradient: linear-gradient(135deg, #db2777 0%, #9333ea 55%, #0891b2 100%);
 
@@ -60,6 +62,8 @@
   --lms-purple: #a78bfa;
   --lms-purple-rgb: 167, 139, 250;
   --lms-cyan: #22d3ee;
+  --lms-success: #4ade80; // 11:1 on bg: completed progress
+  --lms-success-soft: rgba(74, 222, 128, 0.1);
   --lms-on-accent: #1a0b14; // dark text on light pink
 
   --lms-bg: #0e0a18;

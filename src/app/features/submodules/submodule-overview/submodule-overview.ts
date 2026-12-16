@@ -8,6 +8,9 @@ import { ErrorMessage } from '../../../shared/components/error-message/error-mes
 import { CodelabService } from '../../codelabs/codelab.service';
 import { Codelab } from '../../codelabs/codelab.model';
 import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ProgressService } from '../../progress/progress.service';
+import { CourseProgress, statusLabel, statusOf } from '../../progress/progress.model';
 
 /**
  * One sub-module with its codelabs. Reached in two ways:
@@ -18,6 +21,9 @@ import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state
  *      /courses/:courseId/modules/:moduleId/sub-modules/:submoduleId
  *      -> GET /api/courses/{courseId}/submodules/{id}                   (CourseSubmoduleController)
  *      -> GET /api/courses/{courseId}/codelabs?submoduleId={id}         (CourseCodelabController)
+ *
+ * PRO-1: on the course route a student also sees their status under every codelab; done ones are green.
+ *      -> GET /api/courses/{courseId}/progress/me                       (CourseProgressController)
  */
 @Component({
   selector: 'app-submodule-overview',
@@ -28,6 +34,8 @@ import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state
 export class SubmoduleOverview implements OnInit {
   private readonly submoduleService = inject(SubmoduleService);
   private readonly codelabService = inject(CodelabService);
+  private readonly progressService = inject(ProgressService);
+  private readonly auth = inject(AuthService);
 
   /** Filled from the route parameter `:submoduleId`. */
   readonly submoduleId = input.required<string>();
@@ -49,6 +57,20 @@ export class SubmoduleOverview implements OnInit {
 
   protected readonly codelabs = signal<LoadState<Codelab[]>>(LOADING);
 
+  /** The student's progress on the course; null for coaches, outside a course, and while loading. */
+  protected readonly progress = signal<CourseProgress | null>(null);
+  protected readonly progressError = signal<HttpErrorResponse | null>(null);
+
+  /** The status of a codelab as the student sees it, or null when there is no progress to show. */
+  protected readonly statusOfCodelab = computed(() => {
+    const progress = this.progress();
+    return (codelabId: string) => {
+      if (!progress) return null;
+      const status = statusOf(progress, codelabId);
+      return { done: status === 'DONE', label: statusLabel(status) };
+    };
+  });
+
   /** The detail page of a codelab stays under the same route, so it can link back here. */
   protected readonly codelabLink = computed(() => {
     const base = ['sub-modules', this.submoduleId(), 'codelabs'];
@@ -69,6 +91,18 @@ export class SubmoduleOverview implements OnInit {
       },
     });
     toLoadState(this.loadCodelabs()).subscribe((state) => this.codelabs.set(state));
+    this.loadProgress();
+  }
+
+  /** Only students have progress, and only through a course. */
+  private loadProgress(): void {
+    const courseId = this.courseId();
+    if (!courseId || !this.auth.isStudent()) return;
+
+    this.progressService.getMyCourseProgress(courseId).subscribe({
+      next: (progress) => this.progress.set(progress),
+      error: (error: HttpErrorResponse) => this.progressError.set(error),
+    });
   }
 
   /** On the course route the backend also checks that the sub-module is part of that course. */

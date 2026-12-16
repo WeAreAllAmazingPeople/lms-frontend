@@ -39,13 +39,21 @@ describe('AuthService', () => {
       expect(auth.email()).toBe('jane@example.com');
       expect(auth.roles()).toEqual(['STUDENT']);
       expect(auth.hasRole('STUDENT')).toBe(true);
+      expect(auth.isStudent()).toBe(true);
       expect(auth.roleLabel()).toBe('student');
     });
 
     it('recognises coaches by realm role, in any case', () => {
       kc.loginAs({ roles: ['coach'] });
       expect(auth.isCoach()).toBe(true);
+      expect(auth.isStudent()).toBe(false);
       expect(auth.roleLabel()).toBe('coach');
+    });
+
+    it('treats a user with both the coach and the student role as a coach, not a student', () => {
+      kc.loginAs({ roles: ['coach', 'student'] });
+      expect(auth.isCoach()).toBe(true);
+      expect(auth.isStudent()).toBe(false);
     });
 
     it('ignores client roles', () => {

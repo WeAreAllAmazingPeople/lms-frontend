@@ -7,6 +7,8 @@ import { ErrorMessage } from '../../../shared/components/error-message/error-mes
 import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
 import { CodelabDiscussion } from '../../discussions/codelab-discussion/codelab-discussion';
 import { AuthService } from '../../../core/auth/auth.service';
+import { CodelabStatus } from '../../progress/codelab-status/codelab-status';
+import { ProgressStatus } from '../../progress/progress.model';
 
 /** Where the "back" link of the page goes. */
 interface BackLink {
@@ -26,11 +28,14 @@ interface BackLink {
  *
  * CDD-2: below the codelab, its discussion (<app-codelab-discussion>). Through a course it shows the
  * classes of that course; on the coach routes the classes of every course that contains the codelab.
+ *
+ * PRO-1: through a course, a student sets their status on the codelab (<app-codelab-status>).
+ * When it is done, the page gets a green border.
  */
 @Component({
   selector: 'app-codelab-detail',
   // Een component dat je in de HTML gebruikt, moet hier in `imports` staan (zoals een Java import).
-  imports: [RouterLink, ErrorMessage, CodelabDiscussion],
+  imports: [RouterLink, ErrorMessage, CodelabDiscussion, CodelabStatus],
   templateUrl: './codelab-detail.html',
   styleUrl: './codelab-detail.scss',
 })
@@ -49,6 +54,8 @@ export class CodelabDetail implements OnInit {
   readonly courseId = input<string>();
 
   protected readonly state = signal<LoadState<Codelab>>(LOADING);
+  /** The student's status on this codelab, kept in sync by <app-codelab-status>. */
+  protected readonly myStatus = signal<ProgressStatus | null>(null);
 
   protected readonly back = computed<BackLink>(() => {
     const courseId = this.courseId();

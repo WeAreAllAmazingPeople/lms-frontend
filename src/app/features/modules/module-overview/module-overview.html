@@ -25,13 +25,23 @@
   } @else if (error(); as error) {
     <app-error-message [httpError]="error" />
   } @else {
+    <app-error-message [httpError]="progressError()" />
     <ul class="module-list">
       @for (submodule of submodules(); track submodule.id) {
         <li class="module-list__item card-lms">
           <i class="bi bi-diagram-3" aria-hidden="true"></i>
-          <a class="module-list__link" [routerLink]="submoduleLink()(submodule.id)">{{
-            submodule.name
-          }}</a>
+          <div class="module-list__body">
+            <a class="module-list__link" [routerLink]="submoduleLink()(submodule.id)">{{
+              submodule.name
+            }}</a>
+            @if (progressOf()(submodule.id); as count) {
+              <app-progress-bar
+                [done]="count.done"
+                [total]="count.total"
+                [label]="'Progress of ' + submodule.name"
+              />
+            }
+          </div>
         </li>
       } @empty {
         <li class="course-modules__status">This module has no sub-modules yet.</li>

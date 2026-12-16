@@ -5,19 +5,26 @@ import { ClassGroup } from '../classes.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
 import { RouterLink } from '@angular/router';
-import {AuthService} from '../../../core/auth/auth.service';
-import {of} from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
+import { ProgressService } from '../../progress/progress.service';
+import { ProgressCount } from '../../progress/progress.model';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
-/** The student's classes on the profile page (CLA-2), with a dropdown to join another class. */
+/**
+ * The student's classes on the profile page (CLA-2), with a dropdown to join another class.
+ * PRO-4: under every class with a course, a bar shows how much of that course the student has done.
+ */
 @Component({
   selector: 'app-my-classes',
-  imports: [ErrorMessage, RouterLink],
+  imports: [ErrorMessage, RouterLink, ProgressBar],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
 export class MyClasses {
   private readonly classesService = inject(ClassesService);
   private readonly auth = inject(AuthService);
+  private readonly progressService = inject(ProgressService);
 
   protected readonly myClasses = signal<LoadState<ClassGroup[]>>(LOADING);
   protected readonly selectedId = signal('');
@@ -27,6 +34,9 @@ export class MyClasses {
   protected readonly allClasses = loadSignal(
     this.isCoach ? of([]) : this.classesService.getAllClasses(),
   );
+
+  /** The student's progress per course id. A course whose progress failed to load is left out. */
+  protected readonly progressByCourse = signal<ReadonlyMap<string, ProgressCount>>(new Map());
 
   /** Only the classes the student is not in yet can be joined. */
   protected readonly joinableClasses = computed(() => {
@@ -61,6 +71,29 @@ export class MyClasses {
     this.classesService
       .getMyClasses()
       .pipe(toLoadState)
-      .subscribe((state) => this.myClasses.set(state));
+      .subscribe((state) => {
+        this.myClasses.set(state);
+        if (state.data) this.loadProgress(state.data);
+      });
+  }
+
+  /**
+   * One request per course, not per class: two classes can follow the same course. The requests run
+   * at the same time; one that fails only leaves out the bar of its course, not the other bars.
+   */
+  private loadProgress(classes: ClassGroup[]): void {
+    const courseIds = [...new Set(classes.map((c) => c.courseId).filter((id) => id !== null))];
+    if (courseIds.length === 0) return;
+
+    forkJoin(
+      courseIds.map((courseId) =>
+        this.progressService.getMyCourseProgress(courseId).pipe(
+          map(({ done, total }) => [courseId, { done, total }] as const),
+          catchError(() => of(null)),
+        ),
+      ),
+    ).subscribe((entries) =>
+      this.progressByCourse.set(new Map(entries.filter((entry) => entry !== null))),
+    );
   }
 }

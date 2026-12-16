@@ -6,6 +6,9 @@ import { SubmoduleOverview } from './submodule-overview';
 import { courseSubmoduleUrl, submoduleUrl } from '../submodule.service';
 import { courseSubmoduleCodelabsUrl, submoduleCodelabsUrl } from '../../codelabs/codelab.service';
 import { Codelab } from '../../codelabs/codelab.model';
+import { AuthService } from '../../../core/auth/auth.service';
+import { myCourseProgressUrl } from '../../progress/progress.service';
+import { CourseProgress } from '../../progress/progress.model';
 
 describe('SubmoduleOverview', () => {
   let fixture: ComponentFixture<SubmoduleOverview>;
@@ -25,10 +28,19 @@ describe('SubmoduleOverview', () => {
     ]);
 
   /** Without `courseId` the coach route is simulated, with it the course route. */
-  const render = async (inputs: { submoduleId: string; courseId?: string; moduleId?: string }) => {
+  const render = async (
+    inputs: { submoduleId: string; courseId?: string; moduleId?: string },
+    { student = false } = {},
+  ) => {
     await TestBed.configureTestingModule({
       imports: [SubmoduleOverview],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        // Only a student loads their progress (PRO-1); the other tests run as a coach.
+        { provide: AuthService, useValue: { isStudent: () => student } },
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(SubmoduleOverview);
@@ -163,6 +175,57 @@ describe('SubmoduleOverview', () => {
 
       expect(el.querySelector('app-error-message')).not.toBeNull();
       expect(el.querySelector('h1')).toBeNull();
+    });
+  });
+
+  describe('progress of a student (PRO-1)', () => {
+    const progress: CourseProgress = {
+      done: 1,
+      total: 2,
+      modules: [
+        {
+          moduleId: 'm1',
+          done: 1,
+          total: 2,
+          submodules: [
+            {
+              submoduleId: 's1',
+              done: 1,
+              total: 2,
+              codelabs: [
+                { codelabId: 'cl1', status: 'DONE' },
+                { codelabId: 'cl2', status: 'FEEDBACK_NEEDED' },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const statuses = () =>
+      Array.from(el.querySelectorAll('.codelab-list__status')).map((s) => s.textContent?.trim());
+    const doneItems = () => el.querySelectorAll('.codelab-list__item--done');
+
+    it('shows the status under every codelab and marks the done ones green', async () => {
+      await render({ submoduleId: 's1', courseId: 'c1', moduleId: 'm1' }, { student: true });
+      http.expectOne(courseSubmoduleUrl('c1', 's1')).flush(oop);
+      http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1')).flush(codelabs);
+      const req = http.expectOne(myCourseProgressUrl('c1'));
+      expect(req.request.method).toBe('GET');
+      req.flush(progress);
+      await fixture.whenStable();
+
+      expect(statuses()).toEqual(['Done', 'Feedback needed']);
+      expect(doneItems()).toHaveLength(1);
+      expect(doneItems()[0].textContent).toContain('Classes');
+    });
+
+    it('given a coach, loads no progress and shows no status', async () => {
+      await render({ submoduleId: 's1', courseId: 'c1', moduleId: 'm1' });
+      http.expectOne(courseSubmoduleUrl('c1', 's1')).flush(oop);
+      http.expectOne(courseSubmoduleCodelabsUrl('c1', 's1')).flush(codelabs);
+      await fixture.whenStable();
+
+      expect(statuses()).toEqual([]);
     });
   });
 });
