@@ -63,13 +63,18 @@ describe('LayoutComponent', () => {
     const labels = Array.from(el.querySelectorAll('.side-nav__label')).map((l) =>
       l.textContent?.trim(),
     );
-    expect(labels).toEqual(['// learn', '// feedback']);
+    expect(labels).toEqual(['// learn']);
 
+    // Logged out: only the courses.
     const links = el.querySelectorAll<HTMLAnchorElement>('.side-link');
-    expect(links.length).toBe(6);
+    expect(links.length).toBe(1);
     expect(links[0].getAttribute('href')).toBe('/courses');
     expect(links[0].textContent?.trim()).toBe('Courses');
     expect(links[0].querySelector('i')!.classList).toContain('bi-journal-code');
+  });
+
+  it('shows the environment of the build in the sidebar footer', () => {
+    expect(el.querySelector('.sidebar-foot')?.textContent?.trim()).toBe('env: development');
   });
 
   it('has a skip link to the main content', () => {
@@ -116,7 +121,7 @@ describe('LayoutComponent', () => {
 
     it('closes when a nav link is clicked', async () => {
       await openNav();
-      (el.querySelectorAll('.side-link')[1] as HTMLElement).click();
+      (el.querySelectorAll('.side-link')[0] as HTMLElement).click();
       await fixture.whenStable();
       expect(isOpen()).toBe(false);
     });
@@ -198,13 +203,11 @@ describe('LayoutComponent � nav items per role', () => {
     return Array.from(el.querySelectorAll('.side-link')).map((l) => l.textContent?.trim());
   };
 
-  it('shows the dashboard to coaches', async () => {
-    const labels = await navLabels(['COACH']);
-    expect(labels[0]).toBe('Dashboard');
-    expect(labels.length).toBe(7);
+  it('shows coaches the dashboard and the classes they teach, above the courses', async () => {
+    expect(await navLabels(['COACH'])).toEqual(['Dashboard', 'My Classes', 'Courses']);
   });
 
-  it('hides the dashboard from students', async () => {
-    expect(await navLabels(['STUDENT'])).not.toContain('Dashboard');
+  it('shows students their class(es) above the courses, without the dashboard', async () => {
+    expect(await navLabels(['STUDENT'])).toEqual(['My Class(es)', 'Courses']);
   });
 });

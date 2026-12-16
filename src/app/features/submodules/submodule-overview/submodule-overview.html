@@ -22,6 +22,16 @@
     </header>
 
     <h2 class="submodule-overview__title font-monospace">// codelabs</h2>
+    @if (auth.isCoach()) {
+      <app-add-existing
+        class="submodule-overview__add"
+        kind="codelab"
+        [options]="codelabLibrary"
+        [link]="linkCodelab"
+        [excludeIds]="codelabIds()"
+        (added)="reloadCodelabs()"
+      />
+    }
     @if (codelabs().loading) {
       <p class="submodule-overview__status" role="status">Loading codelabs…</p>
     } @else if (codelabs().error; as error) {

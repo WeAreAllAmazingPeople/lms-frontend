@@ -35,6 +35,14 @@ export const codelabClassGroupsUrl = (codelabId: string) => `${codelabUrl(codela
 export class CodelabService {
   private readonly http = inject(HttpClient);
 
+  /** Links an existing codelab to a sub-module, at the end. Idempotent. Coaches only. */
+  linkToSubmodule(submoduleId: string, codelabId: string): Observable<void> {
+    return this.http.put<void>(
+      `${submoduleCodelabsUrl(submoduleId)}/${encodeURIComponent(codelabId)}`,
+      null,
+    );
+  }
+
   /** All codelabs, sorted by name. Coaches only. */
   getCodelabs(): Observable<Codelab[]> {
     return this.http.get<Codelab[]>(CODELABS_URL);

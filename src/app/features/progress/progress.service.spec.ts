@@ -37,7 +37,11 @@ describe('ProgressService', () => {
   });
 
   it('saves a status with PUT /api/courses/{courseId}/codelabs/{codelabId}/progress', () => {
-    const saved: CodelabProgress = { codelabId: 'cl1', status: 'DONE', updatedAt: '2026-12-15T13:00:00Z' };
+    const saved: CodelabProgress = {
+      codelabId: 'cl1',
+      status: 'DONE',
+      updatedAt: '2026-12-15T13:00:00Z',
+    };
     let result: CodelabProgress | undefined;
 
     service.updateStatus('c1', 'cl1', 'DONE').subscribe((p) => (result = p));

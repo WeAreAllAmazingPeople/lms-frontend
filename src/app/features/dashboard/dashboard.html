@@ -36,7 +36,9 @@
   <app-overview-row
     title="classes"
     icon="bi-people"
-    unavailableText="Classes are not available yet. Here you will see the classes you coach."
+    [state]="classes()"
+    seeAllLink="/my-classes"
+    emptyText="You don't teach any class yet. Create the first one."
   />
   <app-overview-row
     title="courses"

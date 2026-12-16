@@ -18,7 +18,17 @@
       </a>
     }
   </header>
-  <h2 class="course-modules__title font-monospace">// sub-modules</h2>
+  <h2 class="course-modules__title font-monospace">// submodules</h2>
+  @if (auth.isCoach() && module()) {
+    <app-add-existing
+      class="course-modules__add"
+      kind="submodule"
+      [options]="submoduleLibrary"
+      [link]="linkSubmodule"
+      [excludeIds]="submoduleIds()"
+      (added)="reloadSubmodules()"
+    />
+  }
 
   @if (loading()) {
     <p class="course-modules__status" role="status">Loading sub-modules…</p>

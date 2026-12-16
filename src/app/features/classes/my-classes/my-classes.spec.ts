@@ -68,7 +68,7 @@ describe('MyClasses', () => {
   it('says so when I am not in a class yet', async () => {
     await render([], [java]);
 
-    expect(myClasses()).toEqual(["You're not in a class yet."]);
+    expect(myClasses()).toEqual(["You're not in a class yet. Pick one below to join it."]);
   });
 
   it('joins the chosen class and shows it in my classes', async () => {
@@ -147,5 +147,32 @@ describe('MyClasses', () => {
       expect(bars()).toEqual([['Progress of JAVA_2026_09_AM', '100% completed']]);
       expect(myClasses()).toEqual(['JAVA_2026_09_AM', 'SPRING_2026_10']);
     });
+  });
+});
+
+describe('MyClasses for a coach', () => {
+  it('shows the classes the coach teaches with a create button, without joining or progress', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MyClasses],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: { isCoach: () => true } },
+      ],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(MyClasses);
+    const el: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+
+    http.expectOne('/api/class-groups/mine').flush([{ id: '1', name: 'JAVA', courseId: 'c1' }]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('My Classes');
+    expect(el.querySelector('a[href="/classes/new"]')).not.toBeNull();
+    expect(el.querySelector('.my-classes__join')).toBeNull();
+    expect(el.querySelector('.my-classes__name')?.textContent?.trim()).toBe('JAVA');
+    http.verify(); // no progress requests for a coach
   });
 });

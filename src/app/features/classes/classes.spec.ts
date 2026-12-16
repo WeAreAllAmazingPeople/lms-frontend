@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CLASSES_URL, ClassesService, MY_CLASSES_URL } from './classes.service';
-import {ClassGroup, ClassGroupOverview} from './classes.model';
+import { ClassGroup, ClassGroupOverview } from './classes.model';
 
 describe('ClassesService', () => {
   let service: ClassesService;
@@ -70,7 +70,12 @@ describe('ClassesService', () => {
   });
 
   it('gets the overview of a class with GET /api/class-groups/{id}', () => {
-    const overview: ClassGroupOverview = { id: '1', name: 'JAVA_2026_09', coaches: [], students: [] };
+    const overview: ClassGroupOverview = {
+      id: '1',
+      name: 'JAVA_2026_09',
+      coaches: [],
+      students: [],
+    };
     let result: ClassGroupOverview | undefined;
 
     service.getClassOverview('1').subscribe((r) => (result = r));

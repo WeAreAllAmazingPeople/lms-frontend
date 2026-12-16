@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.add-existing {
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    select {
+      flex: 1 1 14rem;
+      min-width: 0;
+    }
+  }
+
+  &__empty {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--lms-text-muted);
+  }
+}

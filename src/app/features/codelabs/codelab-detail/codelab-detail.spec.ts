@@ -42,7 +42,9 @@ describe('CodelabDetail', () => {
           moduleId: 'm1',
           done: 0,
           total: 1,
-          submodules: [{ submoduleId: 's1', done: 0, total: 1, codelabs: [{ codelabId: 'cl1', status }] }],
+          submodules: [
+            { submoduleId: 's1', done: 0, total: 1, codelabs: [{ codelabId: 'cl1', status }] },
+          ],
         },
       ],
     }) as CourseProgress;

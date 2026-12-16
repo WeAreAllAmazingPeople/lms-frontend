@@ -36,15 +36,22 @@ describe('Home', () => {
     expect(titles).toEqual(['For students', 'For coaches']);
   });
 
-  it('links to courses, register and login', () => {
-    const links = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/courses', '/register', '/login']);
+  const links = () => Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+
+  it('invites visitors to log in or register', () => {
+    expect(links()).toEqual(['/login', '/register']);
   });
 
-  it('hides the register and login links when already logged in', async () => {
-    kc.loginAs();
+  it('sends students to their classes', async () => {
+    kc.loginAs({ displayName: 'Jane Doe', roles: ['student'] });
     await fixture.whenStable();
-    const links = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/courses']);
+    expect(el.querySelector('.hero__lead')?.textContent).toContain('Welcome back, Jane Doe.');
+    expect(links()).toEqual(['/my-classes', '/courses']);
+  });
+
+  it('sends coaches to the dashboard and their classes', async () => {
+    kc.loginAs({ roles: ['coach'] });
+    await fixture.whenStable();
+    expect(links()).toEqual(['/dashboard', '/my-classes']);
   });
 });

@@ -9,6 +9,7 @@ import { Codelab } from '../../codelabs/codelab.model';
 import { AuthService } from '../../../core/auth/auth.service';
 import { myCourseProgressUrl } from '../../progress/progress.service';
 import { CourseProgress } from '../../progress/progress.model';
+import { addExisting } from '../../../../testing/add-existing';
 
 describe('SubmoduleOverview', () => {
   let fixture: ComponentFixture<SubmoduleOverview>;
@@ -39,7 +40,7 @@ describe('SubmoduleOverview', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         // Only a student loads their progress (PRO-1); the other tests run as a coach.
-        { provide: AuthService, useValue: { isStudent: () => student } },
+        { provide: AuthService, useValue: { isStudent: () => student, isCoach: () => !student } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
@@ -59,6 +60,21 @@ describe('SubmoduleOverview', () => {
 
   describe('coach route (/sub-modules/:submoduleId)', () => {
     beforeEach(() => render({ submoduleId: 's1' }));
+
+    it('lets a coach add an existing codelab and shows it', async () => {
+      http.expectOne(submoduleUrl('s1')).flush(oop);
+      http.expectOne(submoduleCodelabsUrl('s1')).flush([codelabs[0]]);
+      await fixture.whenStable();
+
+      await addExisting(el, fixture, () => http.expectOne('/api/codelabs').flush(codelabs), 'cl2');
+      const put = http.expectOne(`${submoduleCodelabsUrl('s1')}/cl2`);
+      expect(put.request.method).toBe('PUT');
+      put.flush(null);
+      http.expectOne(submoduleCodelabsUrl('s1')).flush(codelabs);
+      await fixture.whenStable();
+
+      expect(codelabLinks().map(([name]) => name)).toEqual(['Classes', 'Interfaces']);
+    });
 
     it('loads the sub-module with GET /api/submodules/{id} and shows its name', async () => {
       expect(el.textContent).toContain('Loading sub-module…');

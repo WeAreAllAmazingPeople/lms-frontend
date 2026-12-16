@@ -43,7 +43,8 @@ describe('Profile', () => {
     expect(el.querySelector('a.btn')?.getAttribute('href')).toBe('/profile/edit');
   });
 
-  it('shows my classes to a student', () => {
-    expect(el.querySelector('app-my-classes')).not.toBeNull();
+  it('links to my classes', () => {
+    const link = el.querySelector('a[href="/my-classes"]');
+    expect(link?.textContent?.trim()).toBe('My Class(es)');
   });
 });

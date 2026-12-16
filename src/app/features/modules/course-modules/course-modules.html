@@ -1,4 +1,7 @@
 <section class="course-modules">
+  <nav class="course-modules__back">
+    <a routerLink="/courses"> <i class="bi bi-arrow-left" aria-hidden="true"></i> All courses </a>
+  </nav>
   <header class="course-modules__header">
     <h1>{{ course()?.name ?? 'Course' }}</h1>
     @if (course()) {
@@ -15,6 +18,16 @@
     }
   </header>
   <h2 class="course-modules__title font-monospace">// modules</h2>
+  @if (auth.isCoach() && course()) {
+    <app-add-existing
+      class="course-modules__add"
+      kind="module"
+      [options]="moduleLibrary"
+      [link]="linkModule"
+      [excludeIds]="moduleIds()"
+      (added)="reloadModules()"
+    />
+  }
 
   @if (loading()) {
     <p class="course-modules__status" role="status">Loading modules…</p>

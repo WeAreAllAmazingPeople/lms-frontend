@@ -65,15 +65,17 @@ describe('ClassOverview', () => {
 
     fixture.componentRef.setInput('classId', 'class-2');
     fixture.detectChanges();
-    http.expectOne(`${CLASSES_URL}/class-2`).flush({ ...overview, id: 'class-2', name: 'PYTHON_2027_01' });
+    http
+      .expectOne(`${CLASSES_URL}/class-2`)
+      .flush({ ...overview, id: 'class-2', name: 'PYTHON_2027_01' });
     await fixture.whenStable();
 
     expect(el.querySelector('h1')?.textContent).toBe('PYTHON_2027_01');
   });
 
-  it('links back to the profile page', () => {
+  it('links back to my classes', () => {
     http.expectOne(url).flush(overview);
-    expect(el.querySelector('.class-overview__back')?.getAttribute('href')).toBe('/profile');
+    expect(el.querySelector('.class-overview__back')?.getAttribute('href')).toBe('/my-classes');
   });
 
   it('shows an error when the user is not a member of the class', async () => {

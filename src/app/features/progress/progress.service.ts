@@ -23,7 +23,11 @@ export class ProgressService {
   }
 
   /** Saves the status of a codelab. The status belongs to the codelab, in every course that uses it. */
-  updateStatus(courseId: string, codelabId: string, status: ProgressStatus): Observable<CodelabProgress> {
+  updateStatus(
+    courseId: string,
+    codelabId: string,
+    status: ProgressStatus,
+  ): Observable<CodelabProgress> {
     return this.http.put<CodelabProgress>(codelabProgressUrl(courseId, codelabId), { status });
   }
 }

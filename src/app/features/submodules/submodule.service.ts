@@ -70,6 +70,14 @@ export class SubmoduleService {
     return this.http.get<Submodule>(courseSubmoduleUrl(courseId, submoduleId));
   }
 
+  /** Links an existing sub-module to a module, at the end. Idempotent. Coaches only. */
+  linkToModule(moduleId: string, submoduleId: string): Observable<void> {
+    return this.http.put<void>(
+      `${submodulesUrl(moduleId)}/${encodeURIComponent(submoduleId)}`,
+      null,
+    );
+  }
+
   /** Creates a sub-module; with a `moduleId` it is linked to that module right away. Coaches only. */
   createSubmodule(request: CreateSubmoduleRequest): Observable<Submodule> {
     return this.http.post<Submodule>(SUBMODULES_URL, request);

@@ -12,7 +12,8 @@ import { ProgressCount } from '../../progress/progress.model';
 import { catchError, forkJoin, map, of } from 'rxjs';
 
 /**
- * The student's classes on the profile page (CLA-2), with a dropdown to join another class.
+ * The "My Classes" page (/my-classes). Coaches see the classes they teach; students see the
+ * classes they are in (CLA-2), with a dropdown to join another class.
  * PRO-4: under every class with a course, a bar shows how much of that course the student has done.
  */
 @Component({
@@ -73,7 +74,8 @@ export class MyClasses {
       .pipe(toLoadState)
       .subscribe((state) => {
         this.myClasses.set(state);
-        if (state.data) this.loadProgress(state.data);
+        // Only students have progress (PRO-1).
+        if (state.data && !this.isCoach) this.loadProgress(state.data);
       });
   }
 

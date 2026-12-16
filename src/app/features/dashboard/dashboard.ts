@@ -7,6 +7,7 @@ import { loadSignal } from '../../shared/data/load-state';
 import { OverviewRow } from '../../shared/components/overview-row/overview-row';
 import { SubmoduleService } from '../submodules/submodule.service';
 import { CodelabService } from '../codelabs/codelab.service';
+import { ClassesService } from '../classes/classes.service';
 
 /** A "Create ..." button at the top of the dashboard. Without `link` it is not available yet. */
 interface CreateAction {
@@ -37,6 +38,13 @@ export class Dashboard {
   /** Set by a create page when it comes back here, e.g. `Codelab "Arrays" created.` */
   protected readonly successMessage = signal<string | null>(
     inject(Router).currentNavigation()?.extras.state?.['success'] ?? null,
+  );
+
+  /** The classes this coach teaches. */
+  protected readonly classes = loadSignal(
+    inject(ClassesService)
+      .getMyClasses()
+      .pipe(map((classes) => classes.map((c) => ({ ...c, link: ['/classes', c.id] })))),
   );
 
   // TODO: show the most recent courses once the backend returns a creation date;

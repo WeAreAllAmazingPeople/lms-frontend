@@ -1,0 +1,33 @@
+@if (!open()) {
+  <button type="button" class="btn btn-outline-secondary" (click)="openPicker()">
+    <i class="bi bi-link-45deg" aria-hidden="true"></i> Add existing {{ kind() }}
+  </button>
+} @else {
+  <form class="add-existing" (submit)="$event.preventDefault(); add()">
+    <label class="visually-hidden" [for]="selectId">Choose a {{ kind() }} to add</label>
+    <div class="add-existing__row">
+      <select
+        class="form-select"
+        [id]="selectId"
+        [value]="selectedId()"
+        [disabled]="loading()"
+        (change)="selectedId.set($any($event.target).value)"
+      >
+        <option value="">{{ loading() ? 'Loading…' : 'Choose a ' + kind() + '…' }}</option>
+        @for (item of available(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+      <button type="submit" class="btn btn-primary" [disabled]="!selectedId() || saving()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="close()">Cancel</button>
+    </div>
+    @if (!loading() && !error() && available().length === 0) {
+      <p class="add-existing__empty">
+        Every {{ kind() }} is already added. Create a new one instead.
+      </p>
+    }
+    <app-error-message [httpError]="error()" />
+  </form>
+}
