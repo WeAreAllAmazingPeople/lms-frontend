@@ -25,3 +25,13 @@ h2 {
     gap: 0.75rem;
   }
 }
+
+.my-classes__link {
+  color: var(--lms-text);
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--lms-pink);
+  }
+}

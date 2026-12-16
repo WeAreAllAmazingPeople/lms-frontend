@@ -3,6 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MyClasses } from './my-classes';
 import { ClassGroup } from '../classes.model';
+import {provideRouter} from '@angular/router';
+import {AuthService} from '../../../core/auth/auth.service';
 
 describe('MyClasses', () => {
   let fixture: ComponentFixture<MyClasses>;
@@ -33,7 +35,12 @@ describe('MyClasses', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MyClasses],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: { isCoach: () => false }}
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MyClasses);
@@ -88,5 +95,12 @@ describe('MyClasses', () => {
     expect(el.querySelector('.error-backend')?.textContent).toContain(
       'You are already enrolled in this class.',
     );
+  });
+
+  it('links each of my classes to its overview', async () => {
+    await render([java], [java, dotnet]);
+
+    const link = el.querySelector('.my-classes__link');
+    expect(link?.getAttribute('href')).toBe('/classes/1');
   });
 });

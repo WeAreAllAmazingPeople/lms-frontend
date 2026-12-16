@@ -4,22 +4,29 @@ import { ClassesService } from '../classes.service';
 import { ClassGroup } from '../classes.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
+import { RouterLink } from '@angular/router';
+import {AuthService} from '../../../core/auth/auth.service';
+import {of} from 'rxjs';
 
 /** The student's classes on the profile page (CLA-2), with a dropdown to join another class. */
 @Component({
   selector: 'app-my-classes',
-  imports: [ErrorMessage],
+  imports: [ErrorMessage, RouterLink],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
 export class MyClasses {
   private readonly classesService = inject(ClassesService);
+  private readonly auth = inject(AuthService);
 
   protected readonly myClasses = signal<LoadState<ClassGroup[]>>(LOADING);
-  protected readonly allClasses = loadSignal(this.classesService.getAllClasses());
   protected readonly selectedId = signal('');
   protected readonly joining = signal(false);
   protected readonly joinError = signal<HttpErrorResponse | null>(null);
+  protected readonly isCoach = this.auth.isCoach();
+  protected readonly allClasses = loadSignal(
+    this.isCoach ? of([]) : this.classesService.getAllClasses(),
+  );
 
   /** Only the classes the student is not in yet can be joined. */
   protected readonly joinableClasses = computed(() => {
