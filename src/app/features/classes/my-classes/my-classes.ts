@@ -1,3 +1,5 @@
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClassesService } from '../classes.service';
@@ -6,7 +8,8 @@ import { ErrorMessage } from '../../../shared/components/error-message/error-mes
 import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
 import { RouterLink } from '@angular/router';
 import {AuthService} from '../../../core/auth/auth.service';
-import {of} from 'rxjs';
+import { ProgressService } from '../../progress/progress.service';
+import { ProgressCount } from '../../progress/progress.model';
 
 /**
  * The student's classes on the profile page (CLA-2), with a dropdown to join another class.
@@ -21,6 +24,7 @@ import {of} from 'rxjs';
 export class MyClasses {
   private readonly classesService = inject(ClassesService);
   private readonly auth = inject(AuthService);
+  private readonly progressService = inject(ProgressService);
 
   protected readonly myClasses = signal<LoadState<ClassGroup[]>>(LOADING);
   protected readonly selectedId = signal('');
