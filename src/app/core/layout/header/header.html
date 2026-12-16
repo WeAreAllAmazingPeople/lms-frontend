@@ -10,11 +10,22 @@
     <i class="bi bi-list" aria-hidden="true"></i>
   </button>
 
-  <div class="term-path font-monospace d-none d-md-flex" aria-label="Current location">
-    <span class="term-path__root">~/lms</span>
-    <span class="term-path__current">{{ path() }}</span>
+  <nav class="term-path font-monospace d-none d-md-flex" aria-label="Breadcrumb">
+    <ol class="term-path__list">
+      <li><a class="term-path__root" routerLink="/">~/lms</a></li>
+      @for (crumb of crumbs(); track $index) {
+        <li class="term-path__step">
+          <span class="term-path__sep" aria-hidden="true">/</span>
+          @if (crumb.link) {
+            <a class="term-path__link" [routerLink]="crumb.link">{{ crumb.label }}</a>
+          } @else {
+            <span class="term-path__current" aria-current="page">{{ crumb.label }}</span>
+          }
+        </li>
+      }
+    </ol>
     <span class="term-path__caret" aria-hidden="true"></span>
-  </div>
+  </nav>
 
   <div class="actions">
     <button

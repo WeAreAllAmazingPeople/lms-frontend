@@ -1,4 +1,7 @@
 <section class="course-modules">
+  <nav class="course-modules__back">
+    <a routerLink="/courses"> <i class="bi bi-arrow-left" aria-hidden="true"></i> All courses </a>
+  </nav>
   <header class="course-modules__header">
     <h1>{{ course()?.name ?? 'Course' }}</h1>
     @if (course()) {

@@ -68,6 +68,7 @@ describe('CourseModules', () => {
 
     expect(el.querySelector('h1')?.textContent).toBe('Java Backend');
     expect(items()).toEqual(['Java Fundamentals', 'Spring Boot']);
+    expect(el.querySelector('.course-modules__back a')?.getAttribute('href')).toBe('/courses');
   });
 
   it('says so when the course has no modules', async () => {

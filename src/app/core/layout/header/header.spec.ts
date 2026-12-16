@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Header } from './header';
 import { ThemeService } from '../../services/theme.service';
 import { KeycloakTestController } from '../../../../testing/keycloak-mock';
@@ -34,6 +36,8 @@ describe('HeaderComponent', () => {
           { path: 'old', redirectTo: 'courses' },
         ]),
         kc.providers,
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
 
@@ -51,28 +55,20 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('terminal path', () => {
-    it('shows only ~/lms on the root url', () => {
-      expect(query('.term-path__root').textContent).toBe('~/lms');
-      expect(query('.term-path__current').textContent?.trim()).toBe('');
+  describe('breadcrumb', () => {
+    const steps = () =>
+      Array.from(el.querySelectorAll('.term-path li')).map((li) => li.textContent?.trim());
+
+    it('shows only ~/lms on the home page', () => {
+      expect(steps()).toEqual(['~/lms']);
+      expect(query('.term-path__root').getAttribute('href')).toBe('/');
     });
 
-    it('shows the current route after navigation', async () => {
+    it('shows the current page, without a link', async () => {
       await router.navigateByUrl('/courses');
       await fixture.whenStable();
-      expect(query('.term-path__current').textContent?.trim()).toBe('/courses');
-    });
-
-    it('strips query params and fragments', async () => {
-      await router.navigateByUrl('/courses?page=2#top');
-      await fixture.whenStable();
-      expect(query('.term-path__current').textContent?.trim()).toBe('/courses');
-    });
-
-    it('uses the url after redirects', async () => {
-      await router.navigateByUrl('/old');
-      await fixture.whenStable();
-      expect(query('.term-path__current').textContent?.trim()).toBe('/courses');
+      expect(steps()).toEqual(['~/lms', '/Courses']);
+      expect(query('.term-path__current').getAttribute('aria-current')).toBe('page');
     });
   });
 

@@ -29,19 +29,55 @@
   }
 }
 
-/* terminal-style path */
+/* breadcrumb, styled like a terminal path */
 .term-path {
   align-items: center;
+  min-width: 0;
   font-size: 0.85rem;
   white-space: nowrap;
+
+  &__list {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+  }
+
+  &__step {
+    display: flex;
+    min-width: 0;
+  }
+
+  &__sep {
+    margin: 0 0.35rem;
+    color: var(--lms-text-muted);
+  }
 
   &__root {
     color: var(--lms-purple);
     font-weight: 500;
+    text-decoration: none;
+  }
+
+  &__link {
+    color: var(--lms-text-muted);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 14rem;
+
+    &:hover {
+      color: var(--lms-pink);
+    }
   }
 
   &__current {
     color: var(--lms-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__caret {
