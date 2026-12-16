@@ -13,13 +13,13 @@
     <dd class="text-capitalize">{{ auth.roleLabel() }}</dd>
   </dl>
 
-  @if (!auth.isCoach()) {
-    <app-my-classes />
-  }
-
   <div class="profile__actions">
     <a class="btn btn--ghost" routerLink="/profile/edit">
       <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+    </a>
+    <a class="btn btn--ghost" routerLink="/my-classes">
+      <i class="bi bi-people" aria-hidden="true"></i>
+      {{ auth.isCoach() ? 'My Classes' : 'My Class(es)' }}
     </a>
     <button type="button" class="btn btn--ghost" (click)="auth.logout()">
       <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Log out

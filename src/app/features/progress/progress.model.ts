@@ -1,12 +1,6 @@
 /** The status a student gives a codelab (PRO-1). Same names as the backend enum `ProgressStatus`. */
 export type ProgressStatus =
-  | 'NOT_STARTED'
-  | 'BUSY'
-  | 'FEEDBACK_NEEDED'
-  | 'STUCK'
-  | 'TESTING'
-  | 'REFACTORING'
-  | 'DONE';
+  'NOT_STARTED' | 'BUSY' | 'FEEDBACK_NEEDED' | 'STUCK' | 'TESTING' | 'REFACTORING' | 'DONE';
 
 /** Every status with its label, in the order of the story: used for the status dropdown. */
 export const PROGRESS_STATUSES: readonly { value: ProgressStatus; label: string }[] = [

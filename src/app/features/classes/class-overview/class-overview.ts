@@ -1,17 +1,14 @@
-import {Component, inject, input, signal} from '@angular/core';
-import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop';
-import {RouterLink} from '@angular/router';
-import {switchMap} from 'rxjs';
-import {ClassesService} from '../classes.service';
-import {LOADING, LoadState, toLoadState} from '../../../shared/data/load-state';
-import {ClassGroupOverview} from '../classes.model';
-import {ErrorMessage} from '../../../shared/components/error-message/error-message';
+import { Component, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { switchMap } from 'rxjs';
+import { ClassesService } from '../classes.service';
+import { LOADING, LoadState, toLoadState } from '../../../shared/data/load-state';
+import { ClassGroupOverview } from '../classes.model';
+import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 
 @Component({
-  imports: [
-    ErrorMessage,
-    RouterLink
-  ],
+  imports: [ErrorMessage, RouterLink],
   selector: 'app-class-overview',
   styleUrl: './class-overview.scss',
   templateUrl: './class-overview.html',

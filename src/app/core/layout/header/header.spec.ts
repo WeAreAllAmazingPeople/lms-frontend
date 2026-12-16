@@ -21,9 +21,6 @@ describe('HeaderComponent', () => {
 
   const themeButton = () => el.querySelectorAll<HTMLButtonElement>('.actions .btn-icon')[0];
 
-  const press = (init: KeyboardEventInit) =>
-    document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
-
   beforeEach(async () => {
     localStorage.clear();
     localStorage.setItem('lms-theme', 'light');
@@ -124,40 +121,9 @@ describe('HeaderComponent', () => {
     });
   });
 
-  describe('Ctrl/Cmd + K shortcut', () => {
-    const input = () => query<HTMLInputElement>('.search__input');
-
-    it('focuses the search field with Ctrl+K', () => {
-      press({ key: 'k', ctrlKey: true });
-      expect(document.activeElement).toBe(input());
-    });
-
-    it('focuses the search field with Cmd+K (upper case K)', () => {
-      press({ key: 'K', metaKey: true });
-      expect(document.activeElement).toBe(input());
-    });
-
-    it('ignores K without a modifier', () => {
-      press({ key: 'k' });
-      expect(document.activeElement).not.toBe(input());
-    });
-
-    it('ignores other keys with Ctrl', () => {
-      press({ key: 'j', ctrlKey: true });
-      expect(document.activeElement).not.toBe(input());
-    });
-
-    it('prevents the browser default for the shortcut', () => {
-      const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true });
-      document.dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(true);
-    });
-  });
-
-  it('does not reload the page when the search form is submitted', () => {
-    const event = new Event('submit', { cancelable: true });
-    query('form.search').dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
+  it('has no search bar or notifications bell', () => {
+    expect(query('form.search')).toBeNull();
+    expect(query('button[aria-label="Notifications"]')).toBeNull();
   });
 
   describe('login state', () => {

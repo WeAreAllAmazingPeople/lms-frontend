@@ -1,5 +1,19 @@
 <section class="my-classes" aria-labelledby="my-classes-title">
-  <h2 id="my-classes-title">My classes</h2>
+  <header class="my-classes__header">
+    <h1 id="my-classes-title">{{ isCoach ? 'My Classes' : 'My Class(es)' }}</h1>
+    @if (isCoach) {
+      <a class="btn btn-primary" routerLink="/classes/new">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Create class
+      </a>
+    }
+  </header>
+  <p class="my-classes__intro">
+    @if (isCoach) {
+      The classes you teach. Open a class to see its students.
+    } @else {
+      Join a class to follow its course. Your progress shows under each class.
+    }
+  </p>
 
   @if (myClasses().loading) {
     <p class="my-classes__status" role="status">Loading your classes…</p>
@@ -10,10 +24,10 @@
       @for (classGroup of myClasses().data; track classGroup.id) {
         <li class="my-classes__item">
           <a class="my-classes__link my-classes__name" [routerLink]="['/classes', classGroup.id]">{{
-              classGroup.name
-            }}</a>
+            classGroup.name
+          }}</a>
           @if (classGroup.courseId; as courseId) {
-            @if (progressByCourse().get(courseId); as count) {
+            @if (!isCoach && progressByCourse().get(courseId); as count) {
               <app-progress-bar
                 [done]="count.done"
                 [total]="count.total"
@@ -25,7 +39,13 @@
           }
         </li>
       } @empty {
-        <li class="my-classes__empty">You're not in a class yet.</li>
+        <li class="my-classes__empty">
+          @if (isCoach) {
+            You don't teach any class yet. Create one to get started.
+          } @else {
+            You're not in a class yet. Pick one below to join it.
+          }
+        </li>
       }
     </ul>
   }
@@ -54,4 +74,3 @@
     </form>
   }
 </section>
-

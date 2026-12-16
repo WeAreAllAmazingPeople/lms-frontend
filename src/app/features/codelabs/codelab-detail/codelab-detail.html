@@ -35,7 +35,11 @@
 
       @if (auth.isStudent()) {
         @if (courseId(); as courseId) {
-          <app-codelab-status [courseId]="courseId" [codelabId]="codelabId()" [(status)]="myStatus" />
+          <app-codelab-status
+            [courseId]="courseId"
+            [codelabId]="codelabId()"
+            [(status)]="myStatus"
+          />
         }
       }
     </article>

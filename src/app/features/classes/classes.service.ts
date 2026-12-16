@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {ClassGroup, ClassGroupOverview, CreateClassRequest, Enrollment} from './classes.model';
+import { ClassGroup, ClassGroupOverview, CreateClassRequest, Enrollment } from './classes.model';
 
 export const CLASSES_URL = '/api/class-groups';
 export const MY_CLASSES_URL = '/api/class-groups/mine';

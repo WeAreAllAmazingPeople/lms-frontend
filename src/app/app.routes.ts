@@ -198,6 +198,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    // Coaches: the classes they teach. Students: their classes, joining one, and their progress.
+    path: 'my-classes',
+    loadComponent: () =>
+      import('./features/classes/my-classes/my-classes').then((m) => m.MyClasses),
+    canActivate: [authGuard],
+  },
+  {
     path: 'classes/new',
     loadComponent: () =>
       import('./features/classes/create-class/create-class').then((m) => m.CreateClass),

@@ -16,18 +16,6 @@
     <span class="term-path__caret" aria-hidden="true"></span>
   </div>
 
-  <form class="search" role="search" (submit)="$event.preventDefault()">
-    <i class="bi bi-search search__icon" aria-hidden="true"></i>
-    <input
-      #searchInput
-      type="search"
-      class="form-control search__input"
-      placeholder="Search courses, lessons…"
-      aria-label="Search courses and lessons"
-    />
-    <kbd class="search__kbd d-none d-md-inline">Ctrl K</kbd>
-  </form>
-
   <div class="actions">
     <button
       type="button"
@@ -42,11 +30,6 @@
         [class.bi-moon-stars]="!isDark()"
         aria-hidden="true"
       ></i>
-    </button>
-
-    <button type="button" class="btn-icon position-relative" aria-label="Notifications">
-      <i class="bi bi-bell" aria-hidden="true"></i>
-      <span class="notif-dot" aria-hidden="true"></span>
     </button>
 
     @if (auth.isLoggedIn()) {
