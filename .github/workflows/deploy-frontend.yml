@@ -1,0 +1,61 @@
+# Deploys the frontend to PROD on GitHub Pages: https://<owner>.github.io/<repository>/
+# Manual trigger only: Actions > "Deploy frontend (PROD)" > Run workflow.
+# One-time setup (Pages source, variable BACKEND_URL): see DEPLOY.md.
+name: Deploy frontend (PROD)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ./package-lock.json
+
+      - name: Point the frontend at the PROD backend
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          if [ -z "$BACKEND_URL" ]; then echo "::error::Repository variable BACKEND_URL is missing (see DEPLOY.md)"; exit 1; fi
+          BACKEND_URL="${BACKEND_URL%/}"
+          sed -i "s#http://localhost:8080#${BACKEND_URL}#g" src/environments/environment.ts
+          grep -n "${BACKEND_URL}" src/environments/environment.ts
+
+      - run: npm ci
+
+      - name: Build for GitHub Pages
+        run: |
+          npx ng build --base-href "/${{ github.event.repository.name }}/"
+          # GitHub Pages has no SPA fallback: serve index.html for every unknown path
+          cp dist/lms-frontend/browser/index.html dist/lms-frontend/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist/lms-frontend/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

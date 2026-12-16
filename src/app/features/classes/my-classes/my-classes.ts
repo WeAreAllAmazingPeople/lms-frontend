@@ -4,10 +4,9 @@ import { ClassesService } from '../classes.service';
 import { ClassGroup } from '../classes.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
-import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
-import { ProgressService } from '../../progress/progress.service';
-import { ProgressCount } from '../../progress/progress.model';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import {AuthService} from '../../../core/auth/auth.service';
+import {of} from 'rxjs';
 
 /**
  * The student's classes on the profile page (CLA-2), with a dropdown to join another class.
@@ -15,19 +14,22 @@ import { catchError, forkJoin, map, of } from 'rxjs';
  */
 @Component({
   selector: 'app-my-classes',
-  imports: [ErrorMessage, ProgressBar],
+  imports: [ErrorMessage, RouterLink],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
 export class MyClasses {
   private readonly classesService = inject(ClassesService);
-  private readonly progressService = inject(ProgressService);
+  private readonly auth = inject(AuthService);
 
   protected readonly myClasses = signal<LoadState<ClassGroup[]>>(LOADING);
-  protected readonly allClasses = loadSignal(this.classesService.getAllClasses());
   protected readonly selectedId = signal('');
   protected readonly joining = signal(false);
   protected readonly joinError = signal<HttpErrorResponse | null>(null);
+  protected readonly isCoach = this.auth.isCoach();
+  protected readonly allClasses = loadSignal(
+    this.isCoach ? of([]) : this.classesService.getAllClasses(),
+  );
 
   /** The student's progress per course id. A course whose progress failed to load is left out. */
   protected readonly progressByCourse = signal<ReadonlyMap<string, ProgressCount>>(new Map());

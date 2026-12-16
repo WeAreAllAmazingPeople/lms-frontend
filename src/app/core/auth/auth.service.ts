@@ -100,7 +100,7 @@ export class AuthService {
   }
 
   private absoluteUrl(path: string): string {
-    return this.document.location.origin + (path.startsWith('/') ? path : '/' + path);
+    return this.document.baseURI.replace(/\/$/, '') + (path.startsWith('/') ? path : '/' + path);
   }
 
   changePassword(): Promise<void> {

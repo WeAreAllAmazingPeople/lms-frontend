@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MyClasses } from './my-classes';
 import { ClassGroup } from '../classes.model';
-import { myCourseProgressUrl } from '../../progress/progress.service';
+import {provideRouter} from '@angular/router';
+import {AuthService} from '../../../core/auth/auth.service';
 
 describe('MyClasses', () => {
   let fixture: ComponentFixture<MyClasses>;
@@ -41,7 +42,12 @@ describe('MyClasses', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MyClasses],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: { isCoach: () => false }}
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MyClasses);
@@ -98,40 +104,10 @@ describe('MyClasses', () => {
     );
   });
 
-  describe('progress (PRO-4)', () => {
-    const javaMorning: ClassGroup = { id: '1', name: 'JAVA_2026_09_AM', courseId: 'c1' };
-    const javaEvening: ClassGroup = { id: '2', name: 'JAVA_2026_09_PM', courseId: 'c1' };
-    const spring: ClassGroup = { id: '3', name: 'SPRING_2026_10', courseId: 'c2' };
-    const noCourse: ClassGroup = { id: '4', name: 'DOTNET_2026_09', courseId: null };
+  it('links each of my classes to its overview', async () => {
+    await render([java], [java, dotnet]);
 
-    it('shows the progress of the course of every class, loading each course once', async () => {
-      await render([javaMorning, javaEvening, noCourse], []);
-
-      const req = http.expectOne(myCourseProgressUrl('c1'));
-      expect(req.request.method).toBe('GET');
-      req.flush({ done: 1, total: 3, modules: [] });
-      await fixture.whenStable();
-
-      expect(bars()).toEqual([
-        ['Progress of JAVA_2026_09_AM', '33% completed'],
-        ['Progress of JAVA_2026_09_PM', '33% completed'],
-      ]);
-      expect(el.querySelector('.my-classes__no-course')?.textContent?.trim()).toBe(
-        'No course linked yet',
-      );
-    });
-
-    it('still shows the other bars when the progress of one course fails to load', async () => {
-      await render([javaMorning, spring], []);
-
-      http.expectOne(myCourseProgressUrl('c1')).flush({ done: 2, total: 2, modules: [] });
-      http
-        .expectOne(myCourseProgressUrl('c2'))
-        .flush({ detail: 'Server error' }, { status: 500, statusText: 'Server Error' });
-      await fixture.whenStable();
-
-      expect(bars()).toEqual([['Progress of JAVA_2026_09_AM', '100% completed']]);
-      expect(myClasses()).toEqual(['JAVA_2026_09_AM', 'SPRING_2026_10']);
-    });
+    const link = el.querySelector('.my-classes__link');
+    expect(link?.getAttribute('href')).toBe('/classes/1');
   });
 });

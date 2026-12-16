@@ -9,18 +9,7 @@
     <ul class="my-classes__list">
       @for (classGroup of myClasses().data; track classGroup.id) {
         <li class="my-classes__item">
-          <span class="my-classes__name">{{ classGroup.name }}</span>
-          @if (classGroup.courseId; as courseId) {
-            @if (progressByCourse().get(courseId); as count) {
-              <app-progress-bar
-                [done]="count.done"
-                [total]="count.total"
-                [label]="'Progress of ' + classGroup.name"
-              />
-            }
-          } @else {
-            <span class="my-classes__no-course">No course linked yet</span>
-          }
+          <a class="my-classes__link" [routerLink]="['/classes', classGroup.id]">{{ classGroup.name }}</a>
         </li>
       } @empty {
         <li class="my-classes__empty">You're not in a class yet.</li>
@@ -28,25 +17,27 @@
     </ul>
   }
 
-  <form class="my-classes__join" (submit)="$event.preventDefault(); join()">
-    <label for="join-class" class="form-label">Join a class</label>
-    <div class="my-classes__row">
-      <select
-        id="join-class"
-        class="form-select"
-        [value]="selectedId()"
-        (change)="selectedId.set($any($event.target).value)"
-      >
-        <option value="">Choose a class…</option>
-        @for (classGroup of joinableClasses(); track classGroup.id) {
-          <option [value]="classGroup.id">{{ classGroup.name }}</option>
-        }
-      </select>
-      <button type="submit" class="btn btn-primary" [disabled]="!selectedId() || joining()">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i> Join
-      </button>
-    </div>
-    <app-error-message [httpError]="joinError()" />
-    <app-error-message [httpError]="allClasses().error" />
-  </form>
+  @if (!isCoach) {
+    <form class="my-classes__join" (submit)="$event.preventDefault(); join()">
+      <label for="join-class" class="form-label">Join a class</label>
+      <div class="my-classes__row">
+        <select
+          id="join-class"
+          class="form-select"
+          [value]="selectedId()"
+          (change)="selectedId.set($any($event.target).value)"
+        >
+          <option value="">Choose a class…</option>
+          @for (classGroup of joinableClasses(); track classGroup.id) {
+            <option [value]="classGroup.id">{{ classGroup.name }}</option>
+          }
+        </select>
+        <button type="submit" class="btn btn-primary" [disabled]="!selectedId() || joining()">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Join
+        </button>
+      </div>
+      <app-error-message [httpError]="joinError()" />
+      <app-error-message [httpError]="allClasses().error" />
+    </form>
+  }
 </section>

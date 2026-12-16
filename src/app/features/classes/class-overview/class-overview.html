@@ -1,0 +1,38 @@
+<section>
+  <a class="class-overview__back" routerLink="/profile">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to my profile
+  </a>
+  <h1>{{ state().data?.name ?? 'Class' }}</h1>
+
+  @if (state().loading) {
+    <p class="class-overview__status" role="status">Loading the class…</p>
+  } @else if (state().error; as error) {
+    <app-error-message [httpError]="error" />
+  } @else if (state().data; as overview) {
+    <h2 class="class-overview__title font-monospace">// coaches</h2>
+    <ul class="member-list member-list--coaches">
+      @for (coach of overview.coaches; track coach.id) {
+        <li class="member-list__item card-lms">
+          <i class="bi bi-person-badge" aria-hidden="true"></i>
+          <span class="member-list__name">{{ coach.displayName }}</span>
+          <a class="member-list__email" [href]="'mailto:' + coach.email">{{ coach.email }}</a>
+        </li>
+      } @empty {
+        <li class="class-overview__status">This class has no coaches.</li>
+      }
+    </ul>
+
+    <h2 class="class-overview__title font-monospace">// students</h2>
+    <ul class="member-list member-list--students">
+      @for (student of overview.students; track student.id) {
+        <li class="member-list__item card-lms">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <span class="member-list__name">{{ student.displayName }}</span>
+          <a class="member-list__email" [href]="'mailto:' + student.email">{{ student.email }}</a>
+        </li>
+      } @empty {
+        <li class="class-overview__status">No students in this class yet.</li>
+      }
+    </ul>
+  }
+</section>
