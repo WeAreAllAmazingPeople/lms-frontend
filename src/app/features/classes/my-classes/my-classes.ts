@@ -1,5 +1,3 @@
-import { forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClassesService } from '../classes.service';
@@ -7,9 +5,11 @@ import { ClassGroup } from '../classes.model';
 import { ErrorMessage } from '../../../shared/components/error-message/error-message';
 import { LOADING, LoadState, loadSignal, toLoadState } from '../../../shared/data/load-state';
 import { RouterLink } from '@angular/router';
-import {AuthService} from '../../../core/auth/auth.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ProgressBar } from '../../../shared/components/progress-bar/progress-bar';
 import { ProgressService } from '../../progress/progress.service';
 import { ProgressCount } from '../../progress/progress.model';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
 /**
  * The student's classes on the profile page (CLA-2), with a dropdown to join another class.
@@ -17,7 +17,7 @@ import { ProgressCount } from '../../progress/progress.model';
  */
 @Component({
   selector: 'app-my-classes',
-  imports: [ErrorMessage, RouterLink],
+  imports: [ErrorMessage, RouterLink, ProgressBar],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
